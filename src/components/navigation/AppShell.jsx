@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../../context/ToastContext';
@@ -70,12 +70,16 @@ function ShellSearch({ value, onChange, onSubmit }) {
   );
 }
 
-export default function AppShell({ children, searchQuery = '', onSearchChange }) {
+/**
+ * The signed-in app frame: sidebar from 1024 px, top bar + bottom nav below it.
+ * `fillHeight`: the page fills the space between the shell's bars instead of scrolling the
+ * document (a chat, for example). <main> becomes a flex column; give the page's root `flex-1`.
+ */
+export default function AppShell({ children, searchQuery = '', onSearchChange, fillHeight = false }) {
   const { currentUser, logout, updateProfile } = useAuth();
   const { unreadCounts, registrations, workshops } = useApp();
   const { showToast } = useToast();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cityMenuOpen, setCityMenuOpen] = useState(false);
@@ -132,9 +136,6 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
   const navItems = navByRole[role] || navByRole.participant;
   const homeRoute = role === 'admin' ? '/admin' : role === 'conductor' ? '/conductor' : '/dashboard';
   const cityName = currentUser?.city || 'Bengaluru';
-  // The communities screen is a fixed-height chat panel sized against the one-row top bar, so on
-  // phones the search row stays out of it instead of pushing the message box under the bottom nav.
-  const showPhoneSearch = !/^\/communities(\/[^/]+)?\/?$/.test(pathname);
   const roleSubtitle =
     role === 'admin'
       ? 'Platform Admin'
@@ -221,7 +222,9 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
   };
 
   return (
-    <div className="min-h-screen flex bg-surface-container-low text-on-surface">
+    <div
+      className={`${fillHeight ? 'min-h-dvh' : 'min-h-screen'} flex bg-surface-container-low text-on-surface`}
+    >
       {/* Persistent left navigation (1024 px and up). The column runs the full page height;
           its contents stick to the viewport. */}
       <aside className="hidden lg:block w-64 shrink-0 bg-surface border-r border-outline-variant">
@@ -508,13 +511,13 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
           </div>
         </header>
 
-        {showPhoneSearch && (
-          <div className="md:hidden px-4 sm:px-6 pt-4">
-            <ShellSearch value={searchValue} onChange={handleSearchInput} onSubmit={handleSearchSubmit} />
-          </div>
-        )}
+        <div className="md:hidden px-4 sm:px-6 pt-4">
+          <ShellSearch value={searchValue} onChange={handleSearchInput} onSubmit={handleSearchSubmit} />
+        </div>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">{children}</main>
+        <main className={`flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto ${fillHeight ? 'flex flex-col' : ''}`}>
+          {children}
+        </main>
       </div>
 
       {/* Phone and tablet bottom navigation (below 1024 px): the first five destinations, short labels. */}
