@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from './Icon';
 
 export default function ConfirmDialog({
   open,
@@ -26,9 +27,7 @@ export default function ConfirmDialog({
               destructive ? 'bg-error/10 text-error' : 'bg-soft-lilac text-primary'
             }`}
           >
-            <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-              {destructive ? 'warning' : 'help'}
-            </span>
+            <Icon name={destructive ? 'warning' : 'help'} className="text-title-lg" aria-hidden="true" />
           </div>
           <div className="flex-1">
             <h3 id="confirm-dialog-title" className="font-headline text-title-lg text-on-surface">

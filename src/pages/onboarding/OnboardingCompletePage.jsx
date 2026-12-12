@@ -2,6 +2,8 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import BrandMark from '../../components/common/BrandMark';
+import Icon from '../../components/common/Icon';
 
 export default function OnboardingCompletePage() {
   const { currentUser, completeOnboarding } = useAuth();
@@ -15,16 +17,14 @@ export default function OnboardingCompletePage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-soft-lilac text-on-surface flex flex-col justify-between px-6 py-8">
+    <div className="min-h-dvh w-full bg-soft-lilac text-on-surface flex flex-col justify-between px-6 py-8">
       <div className="w-full max-w-md mx-auto flex-1 flex flex-col justify-between gap-6">
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center">
-              <span className="material-symbols-outlined text-title-lg">diversity_3</span>
-            </div>
+            <BrandMark className="w-9 h-9 shrink-0 text-primary" />
             <span className="font-headline text-title-lg text-on-surface">SkillConnect</span>
           </div>
-          <div className="flex items-center gap-1.5" aria-label="Onboarding step 6 of 6">
+          <div className="flex items-center gap-1.5" role="img" aria-label="Onboarding step 6 of 6">
             <span className="w-2 h-2 rounded-full bg-primary" />
             <span className="w-2 h-2 rounded-full bg-primary" />
             <span className="w-2 h-2 rounded-full bg-primary" />
@@ -36,7 +36,7 @@ export default function OnboardingCompletePage() {
 
         <section className="rounded-2xl bg-surface p-6 sm:p-8 border border-outline-variant shadow-sm text-center space-y-6 my-auto">
           <div className="w-16 h-16 rounded-2xl bg-mint-green text-success flex items-center justify-center mx-auto">
-            <span className="material-symbols-outlined text-display-lg-mobile">celebration</span>
+            <Icon name="celebration" weight="duotone" className="text-display-lg-mobile" />
           </div>
 
           <div className="space-y-2">
@@ -49,31 +49,25 @@ export default function OnboardingCompletePage() {
             </p>
           </div>
 
-          <div className="rounded-xl bg-surface-container-low border border-outline-variant p-4 text-left space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="font-label text-label-sm text-on-surface-muted">Selected City</span>
-              <span className="font-label text-label-lg text-primary">{currentUser?.city || 'Bengaluru'}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="font-label text-label-sm text-on-surface-muted">Preferred Mode</span>
-              <span className="font-label text-label-lg text-on-surface">{currentUser?.learningMode || 'Hybrid'}</span>
-            </div>
-            <div>
-              <span className="font-label text-label-sm text-on-surface-muted block mb-1.5">Interests</span>
-              <div className="flex flex-wrap gap-1.5">
-                {(currentUser?.interests?.length ? currentUser.interests : ['AI & Machine Learning', 'Design']).map(
-                  (int) => (
-                    <span
-                      key={int}
-                      className="rounded-full bg-soft-lilac text-primary px-2.5 py-0.5 font-label text-label-sm"
-                    >
-                      {int}
-                    </span>
-                  )
-                )}
-              </div>
-            </div>
-          </div>
+          {/* Labels in the first column, values in the second, so each pair reads across one line. */}
+          <dl className="rounded-xl bg-surface-container-low border border-outline-variant p-4 text-left grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 items-baseline">
+            <dt className="font-label text-label-sm text-on-surface-muted">Selected City</dt>
+            <dd className="min-w-0 font-label text-label-lg text-primary">{currentUser?.city || 'Bengaluru'}</dd>
+            <dt className="font-label text-label-sm text-on-surface-muted">Preferred Mode</dt>
+            <dd className="min-w-0 font-label text-label-lg text-on-surface">{currentUser?.learningMode || 'Hybrid'}</dd>
+            <dt className="font-label text-label-sm text-on-surface-muted">Interests</dt>
+            {/* Chips keep one line; at 360 px the label column wraps instead ("Preferred / Mode"). */}
+            <dd className="flex flex-wrap gap-1.5">
+              {(currentUser?.interests?.length ? currentUser.interests : ['AI & Machine Learning', 'Design']).map((int) => (
+                <span
+                  key={int}
+                  className="whitespace-nowrap rounded-full bg-soft-lilac text-primary px-2.5 py-0.5 font-label text-label-sm"
+                >
+                  {int}
+                </span>
+              ))}
+            </dd>
+          </dl>
 
           <button
             type="button"

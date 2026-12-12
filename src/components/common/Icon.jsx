@@ -1,0 +1,161 @@
+import {
+  ArrowLeft,
+  Bank,
+  Bell,
+  Brain,
+  Buildings,
+  CalendarBlank,
+  CalendarCheck,
+  CalendarDots,
+  CalendarX,
+  Camera,
+  CaretDown,
+  Certificate,
+  ChartBar,
+  ChatCircle,
+  ChatsCircle,
+  Check,
+  CheckCircle,
+  Compass,
+  Confetti,
+  Crosshair,
+  Code,
+  EnvelopeSimpleOpen,
+  HandWaving,
+  Heart,
+  House,
+  IdentificationBadge,
+  Images,
+  Info,
+  Laptop,
+  List,
+  ListChecks,
+  Lock,
+  LockKey,
+  LockOpen,
+  MagnifyingGlass,
+  MagnifyingGlassMinus,
+  MapPin,
+  Megaphone,
+  MicrophoneStage,
+  NavigationArrow,
+  NotePencil,
+  PaintBrush,
+  Palette,
+  PaperPlaneTilt,
+  Plant,
+  Plus,
+  Printer,
+  PushPin,
+  Question,
+  RocketLaunch,
+  SealCheck,
+  ShareNetwork,
+  ShieldCheck,
+  SignOut,
+  Sparkle,
+  Ticket,
+  Trash,
+  UserCircle,
+  Users,
+  UsersFour,
+  UsersThree,
+  Warning,
+  WarningCircle,
+  X,
+} from '@phosphor-icons/react';
+
+// Keys are the Material Symbol names the app's data and markup still use.
+// Values are the Phosphor components that stand in for them.
+export const ICONS = {
+  dashboard: House,
+  home: House,
+  explore: Compass,
+  forum: ChatsCircle,
+  confirmation_number: Ticket,
+  photo_library: Images,
+  location_city: Buildings,
+  person: UserCircle,
+  calendar_today: CalendarBlank,
+  location_on: MapPin,
+  check_circle: CheckCircle,
+  diversity_3: UsersThree,
+  workspace_premium: Certificate,
+  auto_awesome: Sparkle,
+  campaign: Megaphone,
+  celebration: Confetti,
+  psychology: Brain,
+  rocket_launch: RocketLaunch,
+  account_balance: Bank,
+  record_voice_over: MicrophoneStage,
+  self_improvement: Plant,
+  // Beyond the reference list
+  event: CalendarDots,
+  event_note: NotePencil,
+  event_upcoming: CalendarDots,
+  event_available: CalendarCheck,
+  event_busy: CalendarX,
+  fact_check: ListChecks,
+  analytics: ChartBar,
+  group: Users,
+  groups: UsersFour,
+  laptop_mac: Laptop,
+  hub: ShareNetwork,
+  code: Code,
+  palette: Palette,
+  photo_camera: Camera,
+  brush: PaintBrush,
+  print: Printer,
+  warning: Warning,
+  error: WarningCircle,
+  help: Question,
+  info: Info,
+  logout: SignOut,
+  menu: List,
+  search: MagnifyingGlass,
+  search_off: MagnifyingGlassMinus,
+  expand_more: CaretDown,
+  check: Check,
+  close: X,
+  add: Plus,
+  notifications: Bell,
+  arrow_back: ArrowLeft,
+  lock: Lock,
+  lock_open: LockOpen,
+  lock_reset: LockKey,
+  mark_email_read: EnvelopeSimpleOpen,
+  verified_user: ShieldCheck,
+  verified: SealCheck,
+  chat_bubble_outline: ChatCircle,
+  push_pin: PushPin,
+  send: PaperPlaneTilt,
+  assignment_ind: IdentificationBadge,
+  my_location: Crosshair,
+  location_searching: NavigationArrow,
+  waving_hand: HandWaving,
+  favorite: Heart,
+  delete: Trash,
+};
+
+/**
+ * Phosphor icon by Material-Symbol-style name. Sized at 1em so Tailwind `text-*`
+ * classes size it. Decorative (aria-hidden) unless an `aria-label` is passed.
+ */
+export default function Icon({ name, weight = 'regular', className, ...rest }) {
+  const Glyph = ICONS[name];
+  if (!Glyph) {
+    if (import.meta.env.DEV) console.warn(`Icon: no Phosphor mapping for "${name}"`);
+    return null;
+  }
+  const labelled = rest['aria-label'] !== undefined;
+  return (
+    <Glyph
+      size="1em"
+      weight={weight}
+      className={className}
+      aria-hidden={labelled ? undefined : 'true'}
+      role={labelled ? 'img' : undefined}
+      {...rest}
+    />
+  );
+}

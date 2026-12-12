@@ -1,3 +1,5 @@
+<img src="docs/brand/skillconnect-mark.svg" alt="SkillConnect logo" width="72" height="72">
+
 # SkillConnect
 
 **Learn Together. Grow Together.** A community platform for hands-on skill workshops in Indian cities. Learners find a workshop, take a seat, and keep talking with the people they met there. Conductors and admins run the workshops from the same app.
@@ -5,7 +7,7 @@
 **Live demo:** [skillconnect-web-delta.vercel.app](https://skillconnect-web-delta.vercel.app/)
 
 <p align="center">
-  <img src="docs/screenshots/welcome-desktop.png" alt="SkillConnect welcome page on desktop: an interactive 3D illustration above the headline 'Your next skill starts with a community.' and the Get Started and Login buttons" width="68%" />
+  <img src="docs/screenshots/welcome-desktop.png" alt="SkillConnect welcome page on desktop: the headline 'Your next skill starts with a community.' with the Get Started and Login buttons beside an interactive 3D illustration" width="68%" />
   &nbsp;
   <img src="docs/screenshots/welcome-mobile.png" alt="The same welcome page on a phone" width="24%" />
 </p>
@@ -59,7 +61,7 @@ The real gatekeeper is [`firestore.rules`](firestore.rules). The app hides scree
 - [Framer Motion](https://motion.dev/) for animation, which respects your system's reduced-motion setting
 - [three.js](https://threejs.org/) for the interactive 3D illustration on the welcome page
 - [Recharts](https://recharts.org/) for the admin and conductor charts
-- Material Symbols and Lucide for icons
+- [Phosphor Icons](https://phosphoricons.com/) for icons, with headings in Anek Latin and body text in Source Sans 3
 
 ## Run it locally
 

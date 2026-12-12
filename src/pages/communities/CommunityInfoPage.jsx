@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { subscribeCommunityAnnouncements } from '../../services/communityService';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
 
 export default function CommunityInfoPage() {
   const { workshopId } = useParams();
@@ -69,7 +70,7 @@ export default function CommunityInfoPage() {
           to={`/communities/${workshop.id}`}
           className="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline"
         >
-          <span className="material-symbols-outlined text-title-md">arrow_back</span>
+          <Icon name="arrow_back" className="text-title-md" />
           Back to Chat
         </Link>
 

@@ -7,20 +7,20 @@
   color-scheme: light;
 }
 
-.material-symbols-outlined {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  line-height: 1 !important;
-  box-sizing: content-box;
-  overflow: hidden;
-  white-space: nowrap;
-  direction: ltr;
-  vertical-align: middle;
+@layer base {
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  p, li, figcaption, label {
+    text-wrap: pretty;
+  }
 }
 
-.material-symbols-filled {
-  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+@layer utilities {
+  .font-display { font-stretch: 112%; }
+  .font-headline { font-stretch: 108%; }
+  .font-title { font-stretch: 104%; }
 }
 
 /* Subtle custom scrollbars matching surface-container-high */

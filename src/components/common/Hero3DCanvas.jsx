@@ -1,16 +1,16 @@
 import React, { useEffect, useRef } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import * as THREE from 'three';
 
+// Under prefers-reduced-motion the scene draws one still frame: no animation loop and no
+// cursor orbit.
 export default function Hero3DCanvas({ className = 'h-56 w-full' }) {
   const containerRef = useRef(null);
+  const prefersReduced = Boolean(useReducedMotion());
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     let renderer;
     try {
@@ -111,7 +111,7 @@ export default function Hero3DCanvas({ className = 'h-56 w-full' }) {
       mouseX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.7;
       mouseY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.5;
     };
-    container.addEventListener('pointermove', onPointerMove);
+    if (!prefersReduced) container.addEventListener('pointermove', onPointerMove);
 
     const onResize = () => {
       if (!container) return;
@@ -120,6 +120,8 @@ export default function Hero3DCanvas({ className = 'h-56 w-full' }) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      // setSize clears the canvas; with no animation loop, draw the still frame again.
+      if (prefersReduced) renderer.render(scene, camera);
     };
     window.addEventListener('resize', onResize);
 
@@ -164,13 +166,14 @@ export default function Hero3DCanvas({ className = 'h-56 w-full' }) {
         s.mat.dispose();
       });
       renderer.dispose();
+      renderer.forceContextLoss();
     };
-  }, []);
+  }, [prefersReduced]);
 
   return (
     <div
       ref={containerRef}
-      className={`${className} select-none cursor-grab active:cursor-grabbing`}
+      className={`${className} select-none ${prefersReduced ? '' : 'cursor-grab active:cursor-grabbing'}`}
       aria-label="Interactive 3D geometric SkillConnect visual"
     />
   );

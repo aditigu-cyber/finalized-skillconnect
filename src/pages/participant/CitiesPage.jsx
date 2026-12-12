@@ -6,6 +6,7 @@ import { CITIES } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
 
 export default function CitiesPage() {
   const { currentUser, updateProfile } = useAuth();
@@ -41,7 +42,7 @@ export default function CitiesPage() {
             </p>
           </div>
           <div className="rounded-full bg-soft-lilac px-4 py-2 font-label text-label-lg text-primary inline-flex items-center gap-2 self-start">
-            <span className="material-symbols-outlined text-title-md">my_location</span>
+            <Icon name="my_location" className="text-title-md" />
             My City: {currentUser?.city || 'Bengaluru'}
           </div>
         </div>
@@ -89,7 +90,7 @@ export default function CitiesPage() {
                     </span>
                     {isMyCity ? (
                       <span className="inline-flex items-center gap-1 font-label text-label-sm text-success">
-                        <span className="material-symbols-outlined text-body-md">check_circle</span>
+                        <Icon name="check_circle" className="text-body-md" />
                         My City
                       </span>
                     ) : (
@@ -144,7 +145,7 @@ export default function CitiesPage() {
 
           {cityWorkshops.length === 0 ? (
             <div className="rounded-2xl bg-surface border border-outline-variant p-10 text-center space-y-3">
-              <span className="material-symbols-outlined text-display-lg text-primary">location_searching</span>
+              <Icon name="location_searching" weight="duotone" className="text-display-lg text-primary" />
               <p className="font-headline text-title-lg text-on-surface">
                 No upcoming in-person workshops in {selectedCity} yet
               </p>
@@ -153,7 +154,7 @@ export default function CitiesPage() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {cityWorkshops.map((ws) => (
                 <WorkshopCard key={ws.id} workshop={ws} />
               ))}
