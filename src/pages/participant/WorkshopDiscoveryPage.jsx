@@ -96,16 +96,17 @@ export default function WorkshopDiscoveryPage() {
         </div>
 
         {/* Filters Bar */}
-        <div className="rounded-2xl bg-surface border border-outline-variant p-4 lg:px-3 xl:px-4 space-y-4">
-          {/* Below 768 px: two columns, sort across both. From 768 px: one row. The column weights
-              follow each control's default width (label + padding + chevron; the date field shows
-              in full from 136 px), so nothing clips at 768-1279 px, the tightest widths. */}
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,1.33fr)_minmax(0,1fr)_minmax(0,1.06fr)_minmax(0,1.4fr)_minmax(0,1.66fr)] md:gap-1.5">
+        <div className="rounded-2xl bg-surface border border-outline-variant p-4 space-y-4">
+          {/* Every option must show in full: a select needs its longest option + 42 px (category and
+              sort ~188 px, city ~115, mode ~106; the date field ~136). So: below 640 px category and
+              sort span both columns; 640-767 px two columns with sort across both; 768-1279 px three
+              columns with sort across two; one row of five from 1280 px, weighted by those widths. */}
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.6fr)]">
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               aria-label="Filter by category"
-              className={filterSelect}
+              className={`${filterSelect} col-span-2 sm:col-span-1`}
             >
               <option value="All">All Categories</option>
               {WORKSHOP_CATEGORIES.map((c) => (
@@ -149,7 +150,7 @@ export default function WorkshopDiscoveryPage() {
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               aria-label="Sort workshops"
-              className={`${filterSelect} col-span-2 md:col-span-1`}
+              className={`${filterSelect} col-span-2 xl:col-span-1`}
             >
               <option value="soonest">Sort: Soonest Date</option>
               <option value="popular">Sort: Most Popular</option>
