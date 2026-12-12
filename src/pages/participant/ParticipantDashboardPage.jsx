@@ -391,7 +391,7 @@ export default function ParticipantDashboardPage() {
             </Link>
           </div>
           {loadingData ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               <SkeletonCard />
               <SkeletonCard />
               <SkeletonCard />
@@ -401,7 +401,7 @@ export default function ParticipantDashboardPage() {
               No workshops available yet. Check back soon!
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {recommended.map((ws) => (
                 <WorkshopCard key={ws.id} workshop={ws} />
               ))}
@@ -412,7 +412,7 @@ export default function ParticipantDashboardPage() {
         {recentWorkshops.length > 0 && (
           <section className="space-y-4">
             <h2 className="font-headline text-headline-md text-on-surface">Recently viewed</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {recentWorkshops.map((ws) => (
                 <WorkshopCard key={ws.id} workshop={ws} />
               ))}
