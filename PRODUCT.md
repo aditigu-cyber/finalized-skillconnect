@@ -38,10 +38,10 @@ The workshop is the unit of community. Every registration comes with that worksh
 
 ## Capabilities and Constraints
 
-- **Roles: participant, conductor, admin.** Decided 12 Dec 2026: sign-up creates Participants only. Admins promote a Participant to Conductor from the Users tab. Admin accounts are set by hand in the Firebase console, the first one included. At the time of writing the sign-up form still offers all three roles and `firestore.rules` accepts them, which lets anyone make themselves an Admin. This is the first thing to fix.
+- **Roles: participant, conductor, admin.** Decided 12 Dec 2026: sign-up creates Participants only. Admins promote a Participant to Conductor from the Users tab. Admin accounts are set by hand in the Firebase console, the first one included. The sign-up form creates Participants only, and `firestore.rules` refuses any other role when a profile is created.
 - **Access control lives in `firestore.rules`.** The role checks in the React code only decide what to show; they protect nothing on their own.
 - **Workshops** have a capacity, a registered count kept in step with registrations by a Firestore transaction, a registration deadline, a status (`upcoming` to `completed`), a published flag, and a learning mode (In-person, Online or Hybrid). Only published workshops are visible to participants.
-- **Single-page app.** React Router handles every path in the browser, so the host must serve `index.html` for every route. On Vercel this rewrite is missing today, so opening or refreshing any link other than the home page returns a 404.
+- **Single-page app.** React Router handles every path in the browser, so the host must serve `index.html` for every route. `vercel.json` rewrites every path to `index.html`, so deep links and refreshes work on Vercel.
 - **Terminology:** "Conductor" for the person running a workshop (not organiser or instructor); "Community" for a workshop's group space; "Workshop Photos" / "Moments" for the gallery; "pass code" for a registration's ID.
 - **Open question:** the learner counts on Explore Cities (for example "4.2k learners" for Bengaluru) are hard-coded in `src/data/mockData.js`, not computed from data. Whether they stay as illustration, get a "sample" label, or are computed from Firestore is undecided.
 - **Open question:** a participant can see a certificate when the workshop is marked completed even if they were marked absent. Whether a certificate should require attendance marked "present" is undecided.

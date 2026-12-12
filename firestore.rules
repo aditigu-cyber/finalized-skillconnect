@@ -30,8 +30,8 @@ service cloud.firestore {
     }
 
     function isActiveParticipant(workshopId) {
-      let regPath = /databases/$(database)/documents/registrations/$(workshopId + '_' + request.auth.uid);
-      return exists(regPath) && get(regPath).data.status != 'cancelled';
+      let p = regPath(workshopId, request.auth.uid);
+      return exists(p) && get(p).data.status != 'cancelled';
     }
 
     function regPath(workshopId, uid) {

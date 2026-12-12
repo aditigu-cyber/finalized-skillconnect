@@ -27,10 +27,5 @@ Thumbs.db
 .impeccable/
 .superpowers/
 
-# Firebase emulator output
-firebase-debug.log
-firestore-debug.log
-ui-debug.log
-
 # Unrelated local files
 *.xlsx

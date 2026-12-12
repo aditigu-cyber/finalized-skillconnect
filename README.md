@@ -49,7 +49,7 @@ Every new account is a **Participant**. Roles are given out, not chosen:
 | Conductor | An admin promotes you from **Users & Conductors**. |
 | Admin | Set by hand in the Firebase console (see [Make yourself the first admin](#4-make-yourself-the-first-admin)). |
 
-The real gatekeeper is [`firestore.rules`](firestore.rules). The app hides screens you can't use, but the database rules are what actually stop a participant from editing a workshop or reading someone else's registration. They also make sure that you can only like a photo as yourself, that a chat message carries its real sender, and that a workshop's seat count only changes when someone takes or releases their own seat.
+The real gatekeeper is [`firestore.rules`](firestore.rules). The app hides screens you can't use, but the database rules are what actually stop a participant from editing a workshop or reading someone else's registration. They also make sure that you can only like a photo as yourself, that a chat message carries its sender's real account and role, and that, admins aside, a workshop's seat count only changes when someone takes or releases their own seat.
 
 ## Built with
 
