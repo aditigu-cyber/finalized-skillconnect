@@ -155,14 +155,16 @@ service cloud.firestore {
         )
         || (
           // Seat count: +1 only alongside the caller taking a seat, -1 only
-          // alongside the caller cancelling their own registration.
+          // alongside the caller cancelling their own registration. Capacity
+          // limits only the +1, so a count left above a lowered capacity can
+          // still come down.
           isAuthenticated()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['registeredCount'])
           && request.resource.data.registeredCount >= 0
-          && request.resource.data.registeredCount <= resource.data.capacity
           && (
             (
               request.resource.data.registeredCount == resource.data.get('registeredCount', 0) + 1
+              && request.resource.data.registeredCount <= resource.data.capacity
               && takesSeat(workshopId)
             )
             || (
