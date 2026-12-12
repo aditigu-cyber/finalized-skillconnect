@@ -264,11 +264,11 @@ export default function CommunitiesPage() {
                               {isMe ? 'You' : msg.senderName}
                             </span>
                             {(msg.senderRole === 'Admin' || msg.senderRole === 'Organizer') && (
-                              <span className="rounded-full bg-soft-lilac text-primary px-2 py-0.5 font-label text-[10px]">
+                              <span className="rounded-full bg-soft-lilac text-primary px-2 py-0.5 font-label text-label-sm">
                                 {msg.senderRole}
                               </span>
                             )}
-                            <span className="font-body text-[11px] text-on-surface-muted">{msg.timestamp}</span>
+                            <span className="font-body text-label-sm text-on-surface-muted">{msg.timestamp}</span>
                           </div>
                           <div
                             className={`rounded-2xl px-4 py-2.5 font-body text-body-md shadow-sm ${

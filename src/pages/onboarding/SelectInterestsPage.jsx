@@ -55,7 +55,7 @@ export default function SelectInterestsPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3">
             {INTEREST_OPTIONS.map((item) => {
               const isSelected = selected.includes(item.id);
               return (
@@ -76,7 +76,7 @@ export default function SelectInterestsPage() {
                   >
                     <span className="material-symbols-outlined text-title-md">{item.icon}</span>
                   </span>
-                  <span className="font-label text-label-lg leading-tight">{item.label}</span>
+                  <span className="min-w-0 font-label text-label-lg leading-tight">{item.label}</span>
                 </button>
               );
             })}

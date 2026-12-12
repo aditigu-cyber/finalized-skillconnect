@@ -347,7 +347,7 @@ export default function AdminDashboardPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full min-w-[760px] text-left border-collapse">
                   <thead>
                     <tr className="border-b border-outline-variant font-label text-label-sm text-on-surface-muted">
                       <th className="py-3 pr-4">Workshop</th>
@@ -366,7 +366,7 @@ export default function AdminDashboardPage() {
                           <div className="flex items-center gap-2">
                             <span>{w.title}</span>
                             {w.isDemo && (
-                              <span className="rounded-full bg-warm-cream border border-outline-variant px-2 py-0.5 font-mono text-[10px] text-on-warm-cream shrink-0">
+                              <span className="rounded-full bg-warm-cream border border-outline-variant px-2 py-0.5 font-mono text-label-sm text-on-warm-cream shrink-0 whitespace-nowrap">
                                 DEMO DATA
                               </span>
                             )}
