@@ -7,6 +7,22 @@
   color-scheme: light;
 }
 
+@layer base {
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  p, li, figcaption, label {
+    text-wrap: pretty;
+  }
+}
+
+@layer utilities {
+  .font-display { font-stretch: 112%; }
+  .font-headline { font-stretch: 108%; }
+  .font-title { font-stretch: 104%; }
+}
+
 .material-symbols-outlined {
   display: inline-block;
   width: 1em;

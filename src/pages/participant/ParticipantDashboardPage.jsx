@@ -202,9 +202,9 @@ export default function ParticipantDashboardPage() {
         {/* Upcoming Workshops + Community Chats Split */}
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <h2 className="font-headline text-headline-md text-on-surface">Your upcoming workshops</h2>
-              <Link to="/registrations" className="font-label text-label-lg text-primary hover:underline">
+              <Link to="/registrations" className="shrink-0 whitespace-nowrap font-label text-label-lg text-primary hover:underline">
                 View all
               </Link>
             </div>
@@ -292,9 +292,9 @@ export default function ParticipantDashboardPage() {
           </div>
 
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <h2 className="font-headline text-headline-md text-on-surface">Community chats</h2>
-              <Link to="/communities" className="font-label text-label-lg text-primary hover:underline">
+              <Link to="/communities" className="shrink-0 whitespace-nowrap font-label text-label-lg text-primary hover:underline">
                 All groups
               </Link>
             </div>
@@ -355,14 +355,14 @@ export default function ParticipantDashboardPage() {
 
         {/* Recommended Workshops */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="font-headline text-headline-md text-on-surface">Recommended for you</h2>
               <p className="font-body text-body-md text-on-surface-muted">
                 Based on your interests and {userCity} preference
               </p>
             </div>
-            <Link to="/discover" className="font-label text-label-lg text-primary hover:underline">
+            <Link to="/discover" className="shrink-0 whitespace-nowrap font-label text-label-lg text-primary hover:underline">
               Explore all
             </Link>
           </div>
