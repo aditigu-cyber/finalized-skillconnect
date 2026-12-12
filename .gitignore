@@ -21,5 +21,15 @@ service-account*.json
 .DS_Store
 Thumbs.db
 
+# AI coding-assistant working folders (local notes, session logs, caches)
+.claude/
+.claude-archive/
+.impeccable/
+
+# Firebase emulator output
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
 # Unrelated local files
 *.xlsx
