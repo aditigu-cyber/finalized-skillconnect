@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import BrandMark from '../../components/common/BrandMark';
+import AuthLayout from '../../components/auth/AuthLayout';
 import Icon from '../../components/common/Icon';
 
 export default function LoginPage() {
@@ -44,93 +44,92 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-soft-lilac text-on-surface flex flex-col justify-center px-6 py-8">
-      <div className="w-full max-w-md mx-auto space-y-6">
-        <header className="flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <BrandMark className="w-11 h-11 shrink-0 text-primary" />
-            <div className="flex flex-col">
-              <span className="font-headline text-title-lg text-on-surface leading-none">SkillConnect</span>
-              <span className="font-body text-label-sm text-on-surface-muted mt-0.5">Learn Together. Grow Together.</span>
-            </div>
-          </Link>
-          <Link to="/register" className="font-label text-label-lg text-primary hover:underline">
-            Create account
-          </Link>
-        </header>
-
-        <div className="rounded-2xl bg-surface p-6 sm:p-8 border border-outline-variant shadow-sm space-y-6">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-soft-lilac px-3 py-1 font-label text-label-sm text-primary mb-3">
-              <Icon name="verified_user" className="text-body-md" />
-              SkillConnect Account Sign In
-            </span>
-            <h1 className="font-headline text-headline-lg text-on-surface">Welcome back</h1>
-            <p className="mt-1 font-body text-body-md text-on-surface-muted">
-              Sign in with your email and password. You will be routed to your dashboard automatically.
-            </p>
-          </div>
-
-          {!isFirebaseConfigured && (
-            <div className="rounded-xl bg-warm-cream border border-outline-variant px-4 py-3 text-body-md text-on-warm-cream">
-              Firebase credentials are not configured. Copy <code className="font-mono">.env.example</code> to <code className="font-mono">.env</code> and restart Vite.
-            </div>
-          )}
-
-          {(error || authError) && (
-            <div className="rounded-xl bg-error/10 border border-error/30 px-4 py-3 text-body-md text-error flex items-center gap-2">
-              <Icon name="error" className="text-title-md shrink-0" />
-              <span>{error || authError}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block font-label text-label-lg text-on-surface mb-1.5">Email address</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                autoComplete="email"
-                className="w-full rounded-xl bg-surface-container-low border border-outline-variant px-4 py-3 font-body text-body-md focus:border-primary focus:ring-2 focus:ring-lavender/40 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="font-label text-label-lg text-on-surface">Password</label>
-                <Link to="/forgot-password" className="font-label text-label-sm text-primary hover:underline">
-                  Forgot password?
-                </Link>
-              </div>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                autoComplete="current-password"
-                className="w-full rounded-xl bg-surface-container-low border border-outline-variant px-4 py-3 font-body text-body-md focus:border-primary focus:ring-2 focus:ring-lavender/40 focus:outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting || !isFirebaseConfigured}
-              className="w-full rounded-full bg-primary text-on-primary py-3.5 font-label text-label-lg hover:bg-primary/90 disabled:opacity-50 transition-colors"
-            >
-              {submitting ? 'Signing in...' : 'Sign In'}
-            </button>
-          </form>
-
-          <p className="text-center font-body text-body-md text-on-surface-muted pt-2 border-t border-outline-variant">
-            New to SkillConnect?{' '}
-            <Link to="/register" className="font-label text-primary hover:underline">
-              Create a participant account
-            </Link>
+    <AuthLayout
+      headerAction={
+        <Link
+          to="/register"
+          className="inline-flex items-center justify-center min-h-11 min-w-11 px-1 font-label text-label-lg text-primary hover:underline"
+        >
+          Create account
+        </Link>
+      }
+    >
+      <div className="rounded-2xl bg-surface p-6 sm:p-8 border border-outline-variant shadow-sm space-y-6">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-soft-lilac px-3 py-1 font-label text-label-sm text-primary mb-3">
+            <Icon name="verified_user" className="text-body-md" />
+            SkillConnect Account Sign In
+          </span>
+          <h1 className="font-headline text-headline-lg text-on-surface">Welcome back</h1>
+          <p className="mt-1 font-body text-body-md text-on-surface-muted">
+            Sign in with your email and password. You will be routed to your dashboard automatically.
           </p>
         </div>
+
+        {!isFirebaseConfigured && (
+          <div className="rounded-xl bg-warm-cream border border-outline-variant px-4 py-3 text-body-md text-on-warm-cream">
+            Firebase credentials are not configured. Copy <code className="font-mono">.env.example</code> to <code className="font-mono">.env</code> and restart Vite.
+          </div>
+        )}
+
+        {(error || authError) && (
+          <div role="alert" className="rounded-xl bg-error/10 border border-error/30 px-4 py-3 text-body-md text-error flex items-center gap-2">
+            <Icon name="error" className="text-title-md shrink-0" />
+            <span>{error || authError}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block font-label text-label-lg text-on-surface mb-2">Email address</label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+              className="w-full rounded-xl bg-surface-container-low border border-outline-variant px-4 py-3 font-body text-body-md focus:border-primary focus:ring-2 focus:ring-lavender/40 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            {/* The link's box fills the band between the two inputs (16 px gap + label line + 8 px),
+                so it is a 44 px tap target without overlapping either input. */}
+            <div className="flex items-stretch justify-between gap-3 mb-2">
+              <label className="self-center font-label text-label-lg text-on-surface">Password</label>
+              <Link
+                to="/forgot-password"
+                className="-mt-4 -mb-2 pt-4 pb-2 min-h-11 inline-flex items-center font-label text-label-sm text-primary hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              autoComplete="current-password"
+              className="w-full rounded-xl bg-surface-container-low border border-outline-variant px-4 py-3 font-body text-body-md focus:border-primary focus:ring-2 focus:ring-lavender/40 focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting || !isFirebaseConfigured}
+            className="w-full rounded-full bg-primary text-on-primary py-3.5 font-label text-label-lg hover:bg-primary/90 disabled:opacity-50 transition-colors"
+          >
+            {submitting ? 'Signing in...' : 'Sign In'}
+          </button>
+        </form>
+
+        <p className="text-center font-body text-body-md text-on-surface-muted pt-2 border-t border-outline-variant">
+          New to SkillConnect?{' '}
+          <Link to="/register" className="inline-flex items-center min-h-11 font-label text-primary hover:underline">
+            Create a participant account
+          </Link>
+        </p>
       </div>
-    </div>
+    </AuthLayout>
   );
 }
