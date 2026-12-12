@@ -132,7 +132,7 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const registerAccount = useCallback(async ({ fullName, email, password, role = 'PARTICIPANT' }) => {
+  const registerAccount = useCallback(async ({ fullName, email, password }) => {
     if (!isFirebaseConfigured || !auth) {
       return {
         ok: false,
@@ -155,7 +155,6 @@ export function AuthProvider({ children }) {
         uid: cred.user.uid,
         name: fullName.trim(),
         email: email.trim(),
-        role,
       });
 
       const merged = {

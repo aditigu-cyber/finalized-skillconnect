@@ -30,8 +30,84 @@ service cloud.firestore {
     }
 
     function isActiveParticipant(workshopId) {
-      let regPath = /databases/$(database)/documents/registrations/$(workshopId + '_' + request.auth.uid);
-      return exists(regPath) && get(regPath).data.status != 'cancelled';
+      let p = regPath(workshopId, request.auth.uid);
+      return exists(p) && get(p).data.status != 'cancelled';
+    }
+
+    function regPath(workshopId, uid) {
+      return /databases/$(database)/documents/registrations/$(workshopId + '_' + uid);
+    }
+
+    function workshopPath(workshopId) {
+      return /databases/$(database)/documents/workshops/$(workshopId);
+    }
+
+    // The same write moves this workshop's registeredCount up by exactly one,
+    // the workshop is published, and the new count still fits its capacity.
+    function seatTakenWith(workshopId) {
+      let before = get(workshopPath(workshopId)).data;
+      let after = getAfter(workshopPath(workshopId)).data;
+      return before.published == true
+        && after.get('registeredCount', 0) == before.get('registeredCount', 0) + 1
+        && after.get('registeredCount', 0) <= after.capacity;
+    }
+
+    // Cancelling releases the seat in the same write: when the workshop exists
+    // and its count is above 0, the count drops by exactly one. A missing
+    // workshop, or a count of 0 or missing, needs no decrement.
+    function seatReleasedWith(workshopId) {
+      let p = workshopPath(workshopId);
+      return !exists(p)
+        || get(p).data.get('registeredCount', 0) <= 0
+        || getAfter(p).data.get('registeredCount', 0) == get(p).data.get('registeredCount', 0) - 1;
+    }
+
+    // The same write moves the caller's own registration for this workshop
+    // to 'confirmed' from absent or 'cancelled'.
+    function takesSeat(workshopId) {
+      let p = regPath(workshopId, request.auth.uid);
+      return existsAfter(p)
+        && getAfter(p).data.status == 'confirmed'
+        && (!exists(p) || get(p).data.status == 'cancelled');
+    }
+
+    // The same write moves the caller's own registration for this workshop
+    // from not-cancelled to 'cancelled'.
+    function releasesSeat(workshopId) {
+      let p = regPath(workshopId, request.auth.uid);
+      return exists(p)
+        && get(p).data.status != 'cancelled'
+        && existsAfter(p)
+        && getAfter(p).data.status == 'cancelled';
+    }
+
+    // A chat message's senderRole matches what the caller is in this workshop.
+    function validSenderRole(workshopId) {
+      let role = request.resource.data.senderRole;
+      return role == 'Participant'
+        || (role == 'Conductor' && isAssignedConductor(workshopId))
+        || (role == 'Admin' && isAdmin());
+    }
+
+    // The only change to a photo is the caller's own uid added to, or removed
+    // from, likedBy (set difference both ways, one entry at a time).
+    function onlyOwnLikeToggled() {
+      let before = resource.data.get('likedBy', []);
+      let after = request.resource.data.get('likedBy', []);
+      let me = [request.auth.uid].toSet();
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy'])
+        && (
+          (
+            after.toSet().difference(before.toSet()) == me
+            && before.toSet().difference(after.toSet()).size() == 0
+            && after.size() == before.size() + 1
+          )
+          || (
+            before.toSet().difference(after.toSet()) == me
+            && after.toSet().difference(before.toSet()).size() == 0
+            && after.size() == before.size() - 1
+          )
+        );
     }
 
     // 1. Users collection
@@ -41,10 +117,7 @@ service cloud.firestore {
       allow create: if isAuthenticated()
         && request.auth.uid == userId
         && request.resource.data.uid == userId
-        && request.resource.data.role in [
-          'PARTICIPANT', 'CONDUCTOR', 'ADMIN',
-          'participant', 'conductor', 'admin'
-        ];
+        && request.resource.data.role == 'PARTICIPANT';
 
       allow update: if isAuthenticated() && (
         (
@@ -81,21 +154,39 @@ service cloud.firestore {
           ])
         )
         || (
+          // Seat count: +1 only alongside the caller taking a seat, -1 only
+          // alongside the caller cancelling their own registration. Capacity
+          // limits only the +1, so a count left above a lowered capacity can
+          // still come down.
           isAuthenticated()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['registeredCount'])
-          && (
-            request.resource.data.registeredCount == resource.data.get('registeredCount', 0) + 1
-            || request.resource.data.registeredCount == resource.data.get('registeredCount', 0) - 1
-          )
           && request.resource.data.registeredCount >= 0
-          && request.resource.data.registeredCount <= resource.data.capacity
+          && (
+            (
+              request.resource.data.registeredCount == resource.data.get('registeredCount', 0) + 1
+              && request.resource.data.registeredCount <= resource.data.capacity
+              && takesSeat(workshopId)
+            )
+            || (
+              request.resource.data.registeredCount == resource.data.get('registeredCount', 0) - 1
+              && releasesSeat(workshopId)
+            )
+            || (
+              // the cancel transaction's Math.max(0, n - 1) on a count of 0 or missing
+              resource.data.get('registeredCount', 0) == 0
+              && request.resource.data.registeredCount == 0
+              && releasesSeat(workshopId)
+            )
+          )
         );
     }
 
     // 3. Registrations collection (doc ID format: {workshopId}_{userId})
     match /registrations/{regId} {
       allow read: if isAuthenticated() && (
-        resource.data.userId == request.auth.uid
+        // the caller's own not-yet-existing registration, read by the register transaction
+        (resource == null && regId.matches('.+_' + request.auth.uid))
+        || resource.data.userId == request.auth.uid
         || resource.data.participantId == request.auth.uid
         || isAdmin()
         || isAssignedConductor(resource.data.workshopId)
@@ -105,7 +196,8 @@ service cloud.firestore {
         && regId == (request.resource.data.workshopId + '_' + request.auth.uid)
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.participantId == request.auth.uid
-        && request.resource.data.status == 'confirmed';
+        && request.resource.data.status == 'confirmed'
+        && seatTakenWith(request.resource.data.workshopId);
 
       allow update: if isAdmin()
         || (
@@ -113,6 +205,7 @@ service cloud.firestore {
           && (resource.data.userId == request.auth.uid || resource.data.participantId == request.auth.uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
           && request.resource.data.status == 'cancelled'
+          && seatReleasedWith(resource.data.workshopId)
         )
         || (
           isAuthenticated()
@@ -121,6 +214,7 @@ service cloud.firestore {
           && request.resource.data.userId == request.auth.uid
           && request.resource.data.participantId == request.auth.uid
           && request.resource.data.status == 'confirmed'
+          && seatTakenWith(request.resource.data.workshopId)
         );
 
       allow delete: if isAdmin();
@@ -154,11 +248,24 @@ service cloud.firestore {
     // 6. Workshop-specific Communities (messages & announcements)
     match /communities/{workshopId} {
       match /messages/{messageId} {
-        allow read, create: if isAuthenticated() && (
+        allow read: if isAuthenticated() && (
           isAdmin()
           || isAssignedConductor(workshopId)
           || isActiveParticipant(workshopId)
         );
+        allow create: if isAuthenticated()
+          && (
+            isAdmin()
+            || isAssignedConductor(workshopId)
+            || isActiveParticipant(workshopId)
+          )
+          && request.resource.data.senderId == request.auth.uid
+          && validSenderRole(workshopId)
+          && (
+            request.resource.data.get('isPinned', false) == false
+            || isAdmin()
+            || isAssignedConductor(workshopId)
+          );
         allow update, delete: if isAdmin();
       }
 
@@ -175,8 +282,10 @@ service cloud.firestore {
     // 7. Workshop Photos / Community Moments
     match /workshopPhotos/{photoId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-      allow update: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.likedBy == [];
+      allow update: if isAuthenticated() && onlyOwnLikeToggled();
       allow delete: if isAdmin() || resource.data.userId == request.auth.uid;
     }
   }

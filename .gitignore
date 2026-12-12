@@ -21,5 +21,11 @@ service-account*.json
 .DS_Store
 Thumbs.db
 
+# AI coding-assistant working folders (local notes, session logs, caches)
+.claude/
+.claude-archive/
+.impeccable/
+.superpowers/
+
 # Unrelated local files
 *.xlsx

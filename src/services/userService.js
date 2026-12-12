@@ -16,19 +16,15 @@ export async function getUserProfile(uid) {
   return { id: snap.id, ...snap.data() };
 }
 
-export async function createUserProfile({ uid, name, email, role = 'PARTICIPANT' }) {
+export async function createUserProfile({ uid, name, email }) {
   if (!db) throw new Error('Firebase is not configured.');
-  const upperRole = String(role || 'PARTICIPANT').toUpperCase();
-  const validRole = ['PARTICIPANT', 'CONDUCTOR', 'ADMIN'].includes(upperRole)
-    ? upperRole
-    : 'PARTICIPANT';
   const userRef = doc(db, 'users', uid);
   const payload = {
     uid,
     name: name.trim(),
     fullName: name.trim(),
     email: email.trim().toLowerCase(),
-    role: validRole,
+    role: 'PARTICIPANT',
     phone: '',
     city: 'Bengaluru',
     organization: '',
