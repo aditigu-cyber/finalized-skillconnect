@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Light mode only: keeps form controls and scrollbars light even when the device runs in dark mode. */
+:root {
+  color-scheme: light;
+}
+
 .material-symbols-outlined {
   display: inline-block;
   width: 1em;
