@@ -34,6 +34,72 @@ service cloud.firestore {
       return exists(regPath) && get(regPath).data.status != 'cancelled';
     }
 
+    function regPath(workshopId, uid) {
+      return /databases/$(database)/documents/registrations/$(workshopId + '_' + uid);
+    }
+
+    function workshopPath(workshopId) {
+      return /databases/$(database)/documents/workshops/$(workshopId);
+    }
+
+    // The same write moves this workshop's registeredCount up by exactly one,
+    // the workshop is published, and the new count still fits its capacity.
+    function seatTakenWith(workshopId) {
+      let before = get(workshopPath(workshopId)).data;
+      let after = getAfter(workshopPath(workshopId)).data;
+      return before.published == true
+        && after.get('registeredCount', 0) == before.get('registeredCount', 0) + 1
+        && after.get('registeredCount', 0) <= after.capacity;
+    }
+
+    // The same write moves the caller's own registration for this workshop
+    // to 'confirmed' from absent or 'cancelled'.
+    function takesSeat(workshopId) {
+      let p = regPath(workshopId, request.auth.uid);
+      return existsAfter(p)
+        && getAfter(p).data.status == 'confirmed'
+        && (!exists(p) || get(p).data.status == 'cancelled');
+    }
+
+    // The same write moves the caller's own registration for this workshop
+    // from not-cancelled to 'cancelled'.
+    function releasesSeat(workshopId) {
+      let p = regPath(workshopId, request.auth.uid);
+      return exists(p)
+        && get(p).data.status != 'cancelled'
+        && existsAfter(p)
+        && getAfter(p).data.status == 'cancelled';
+    }
+
+    // A chat message's senderRole matches what the caller is in this workshop.
+    function validSenderRole(workshopId) {
+      let role = request.resource.data.senderRole;
+      return role == 'Participant'
+        || (role == 'Conductor' && isAssignedConductor(workshopId))
+        || (role == 'Admin' && isAdmin());
+    }
+
+    // The only change to a photo is the caller's own uid added to, or removed
+    // from, likedBy (set difference both ways, one entry at a time).
+    function onlyOwnLikeToggled() {
+      let before = resource.data.get('likedBy', []);
+      let after = request.resource.data.get('likedBy', []);
+      let me = [request.auth.uid].toSet();
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy'])
+        && (
+          (
+            after.toSet().difference(before.toSet()) == me
+            && before.toSet().difference(after.toSet()).size() == 0
+            && after.size() == before.size() + 1
+          )
+          || (
+            before.toSet().difference(after.toSet()) == me
+            && after.toSet().difference(before.toSet()).size() == 0
+            && after.size() == before.size() - 1
+          )
+        );
+    }
+
     // 1. Users collection
     match /users/{userId} {
       allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
@@ -78,14 +144,22 @@ service cloud.firestore {
           ])
         )
         || (
+          // Seat count: +1 only alongside the caller taking a seat, -1 only
+          // alongside the caller cancelling their own registration.
           isAuthenticated()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['registeredCount'])
-          && (
-            request.resource.data.registeredCount == resource.data.get('registeredCount', 0) + 1
-            || request.resource.data.registeredCount == resource.data.get('registeredCount', 0) - 1
-          )
           && request.resource.data.registeredCount >= 0
           && request.resource.data.registeredCount <= resource.data.capacity
+          && (
+            (
+              request.resource.data.registeredCount == resource.data.get('registeredCount', 0) + 1
+              && takesSeat(workshopId)
+            )
+            || (
+              request.resource.data.registeredCount == resource.data.get('registeredCount', 0) - 1
+              && releasesSeat(workshopId)
+            )
+          )
         );
     }
 
@@ -102,7 +176,8 @@ service cloud.firestore {
         && regId == (request.resource.data.workshopId + '_' + request.auth.uid)
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.participantId == request.auth.uid
-        && request.resource.data.status == 'confirmed';
+        && request.resource.data.status == 'confirmed'
+        && seatTakenWith(request.resource.data.workshopId);
 
       allow update: if isAdmin()
         || (
@@ -118,6 +193,7 @@ service cloud.firestore {
           && request.resource.data.userId == request.auth.uid
           && request.resource.data.participantId == request.auth.uid
           && request.resource.data.status == 'confirmed'
+          && seatTakenWith(request.resource.data.workshopId)
         );
 
       allow delete: if isAdmin();
@@ -151,11 +227,24 @@ service cloud.firestore {
     // 6. Workshop-specific Communities (messages & announcements)
     match /communities/{workshopId} {
       match /messages/{messageId} {
-        allow read, create: if isAuthenticated() && (
+        allow read: if isAuthenticated() && (
           isAdmin()
           || isAssignedConductor(workshopId)
           || isActiveParticipant(workshopId)
         );
+        allow create: if isAuthenticated()
+          && (
+            isAdmin()
+            || isAssignedConductor(workshopId)
+            || isActiveParticipant(workshopId)
+          )
+          && request.resource.data.senderId == request.auth.uid
+          && validSenderRole(workshopId)
+          && (
+            request.resource.data.get('isPinned', false) == false
+            || isAdmin()
+            || isAssignedConductor(workshopId)
+          );
         allow update, delete: if isAdmin();
       }
 
@@ -172,8 +261,10 @@ service cloud.firestore {
     // 7. Workshop Photos / Community Moments
     match /workshopPhotos/{photoId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-      allow update: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.likedBy == [];
+      allow update: if isAuthenticated() && onlyOwnLikeToggled();
       allow delete: if isAdmin() || resource.data.userId == request.auth.uid;
     }
   }
