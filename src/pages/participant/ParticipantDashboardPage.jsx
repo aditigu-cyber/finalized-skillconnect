@@ -90,10 +90,11 @@ export default function ParticipantDashboardPage() {
 
   const attendanceMarked = myRegs.filter((r) => r.attendance !== 'unmarked');
   const attendancePresent = attendanceMarked.filter((r) => r.attendance === 'present');
+  // No rate until some attendance is marked: a new participant has no attendance to report.
   const attendanceRate =
     attendanceMarked.length > 0
       ? Math.round((attendancePresent.length / attendanceMarked.length) * 100)
-      : 100;
+      : null;
 
   const totalUnread = myRegs.reduce((sum, r) => sum + (unreadCounts[r.workshopId] || 0), 0);
 
@@ -189,7 +190,11 @@ export default function ParticipantDashboardPage() {
             to="/registrations"
             label="Workshops Attended"
             value={attendedCount}
-            note={`${learningHours} hrs · ${attendanceRate}% attendance`}
+            note={
+              attendanceRate === null
+                ? `${learningHours} hrs`
+                : `${learningHours} hrs · ${attendanceRate}% attendance`
+            }
             noteClass="text-success"
             icon="fact_check"
             iconClass="bg-mint-green text-success"
