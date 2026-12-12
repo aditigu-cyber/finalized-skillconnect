@@ -41,10 +41,7 @@ service cloud.firestore {
       allow create: if isAuthenticated()
         && request.auth.uid == userId
         && request.resource.data.uid == userId
-        && request.resource.data.role in [
-          'PARTICIPANT', 'CONDUCTOR', 'ADMIN',
-          'participant', 'conductor', 'admin'
-        ];
+        && request.resource.data.role == 'PARTICIPANT';
 
       allow update: if isAuthenticated() && (
         (
