@@ -45,6 +45,56 @@ function useFittingHint(hints) {
   return [ref, hint];
 }
 
+// Phones show no scrollbar, so the list's foot must cut through a city: at least PEEK px of the
+// first city that does not fit stays visible, and at least CUT px of it stays hidden. CUT is more
+// than a card's bottom padding and border (17 px), so the cut slices its text, not just white space.
+const PEEK = 40;
+const CUT = 32;
+
+/**
+ * Height for the city list so that its foot falls part-way through a city, or null to fill the slot.
+ * The slot's flex height is the most the list may use; when that would end in a gap between cities,
+ * or show only a sliver or almost all of the next one, the list is shortened to cut a city instead.
+ */
+function usePeekingListHeight(slotRef, listRef, key) {
+  const [height, setHeight] = useState(null);
+
+  useLayoutEffect(() => {
+    const slot = slotRef.current;
+    const list = listRef.current;
+    if (!slot || !list) return undefined;
+    let alive = true;
+    const fit = () => {
+      if (!alive) return;
+      const room = slot.clientHeight;
+      const cards = [...list.querySelectorAll(':scope > button')];
+      const next = cards.findIndex((c) => c.offsetTop + c.offsetHeight > room);
+      if (next <= 0) {
+        setHeight(null); // every city fits, or not even the first one does
+        return;
+      }
+      const card = cards[next];
+      const shown = room - card.offsetTop;
+      if (shown >= PEEK && card.offsetHeight - shown >= CUT) setHeight(null);
+      else if (shown >= PEEK) setHeight(card.offsetTop + card.offsetHeight - CUT);
+      else {
+        const prev = cards[next - 1];
+        setHeight(prev.offsetTop + prev.offsetHeight - CUT);
+      }
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(slot);
+    document.fonts?.ready.then(fit);
+    return () => {
+      alive = false;
+      observer.disconnect();
+    };
+  }, [slotRef, listRef, key]);
+
+  return height;
+}
+
 export default function SelectCityPage() {
   const { currentUser, updateProfile } = useAuth();
   const { showToast } = useToast();
@@ -53,6 +103,9 @@ export default function SelectCityPage() {
   const [query, setQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState(currentUser?.city || 'Bengaluru');
   const [searchRef, searchHint] = useFittingHint(SEARCH_HINTS);
+  const listSlotRef = useRef(null);
+  const listRef = useRef(null);
+  const listHeight = usePeekingListHeight(listSlotRef, listRef, query);
 
   const filtered = CITIES.filter(
     (c) =>
@@ -117,56 +170,63 @@ export default function SelectCityPage() {
             />
           </div>
 
-          {/* Scrolls inside the page. The bottom edge fades so a part-shown city reads as "more below";
-              the bottom padding (and the scroll padding, for keyboard focus) is as tall as the fade, so
-              a city scrolled into view ends clear of it. The side padding keeps the selected city's ring
-              inside the scroll box. */}
-          <div className="flex-1 min-h-[7.5rem] overflow-y-auto -mx-1 px-1 pt-1 pb-8 scroll-pb-8 space-y-2.5 [mask-image:linear-gradient(to_bottom,#000_calc(100%-2rem),transparent)]">
-            {filtered.map((city) => {
-              const active = selectedCity === city.name;
-              return (
-                <button
-                  key={city.name}
-                  type="button"
-                  onClick={() => setSelectedCity(city.name)}
-                  className={`w-full rounded-xl p-4 text-left border flex items-center justify-between gap-3 transition-all ${
-                    active
-                      ? 'bg-surface border-primary ring-2 ring-lavender/50 shadow-sm'
-                      : 'bg-surface border-outline-variant hover:border-lavender'
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                        active ? 'bg-primary text-on-primary' : 'bg-soft-lilac text-primary'
-                      }`}
-                    >
-                      <Icon name="location_city" />
-                    </div>
-                    <div className="min-w-0">
-                      <h2 className="font-title text-title-md text-on-surface">
-                        {city.name}, {city.state}
-                      </h2>
-                      <p className="font-body text-label-sm text-on-surface-muted">
-                        {city.tag} · {city.learners} learners
-                      </p>
-                    </div>
-                  </div>
-                  <span
-                    className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${
-                      active ? 'bg-primary border-primary text-on-primary' : 'border-outline'
+          {/* The slot takes the height left on screen; the list scrolls inside it, cut part-way through a
+              city (usePeekingListHeight) so it visibly continues. Its foot softens to 30% opacity, never
+              to nothing, so the cut city stays visible. The bottom padding (and the scroll padding, for
+              keyboard focus) is as tall as the fade, so a city scrolled into view ends clear of it. The
+              side padding keeps the selected city's ring inside the scroll box. */}
+          <div ref={listSlotRef} className="relative flex-1 min-h-[7.5rem] -mx-1">
+            <div
+              ref={listRef}
+              style={listHeight ? { bottom: 'auto', height: listHeight } : undefined}
+              className="absolute inset-0 overflow-y-auto px-1 pt-1 pb-6 scroll-pb-6 space-y-2.5 [mask-image:linear-gradient(to_bottom,#000_calc(100%-1.5rem),rgb(0_0_0/0.3))]"
+            >
+              {filtered.map((city) => {
+                const active = selectedCity === city.name;
+                return (
+                  <button
+                    key={city.name}
+                    type="button"
+                    onClick={() => setSelectedCity(city.name)}
+                    className={`w-full rounded-xl p-4 text-left border flex items-center justify-between gap-3 transition-all ${
+                      active
+                        ? 'bg-surface border-primary ring-2 ring-lavender/50 shadow-sm'
+                        : 'bg-surface border-outline-variant hover:border-lavender'
                     }`}
                   >
-                    {active && <Icon name="check" className="text-body-md" />}
-                  </span>
-                </button>
-              );
-            })}
-            {filtered.length === 0 && (
-              <p className="text-center py-6 font-body text-body-md text-on-surface-muted">
-                No matching cities found. Try another search.
-              </p>
-            )}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                          active ? 'bg-primary text-on-primary' : 'bg-soft-lilac text-primary'
+                        }`}
+                      >
+                        <Icon name="location_city" />
+                      </div>
+                      <div className="min-w-0">
+                        <h2 className="font-title text-title-md text-on-surface">
+                          {city.name}, {city.state}
+                        </h2>
+                        <p className="font-body text-label-sm text-on-surface-muted">
+                          {city.tag} · {city.learners} learners
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${
+                        active ? 'bg-primary border-primary text-on-primary' : 'border-outline'
+                      }`}
+                    >
+                      {active && <Icon name="check" className="text-body-md" />}
+                    </span>
+                  </button>
+                );
+              })}
+              {filtered.length === 0 && (
+                <p className="text-center py-6 font-body text-body-md text-on-surface-muted">
+                  No matching cities found. Try another search.
+                </p>
+              )}
+            </div>
           </div>
         </section>
 
