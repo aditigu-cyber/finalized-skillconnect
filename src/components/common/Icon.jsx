@@ -54,7 +54,6 @@ import {
   ShieldCheck,
   SignOut,
   Sparkle,
-  SquaresFour,
   Ticket,
   Trash,
   UserCircle,
@@ -69,7 +68,7 @@ import {
 // Keys are the Material Symbol names the app's data and markup still use.
 // Values are the Phosphor components that stand in for them.
 export const ICONS = {
-  dashboard: SquaresFour,
+  dashboard: House,
   home: House,
   explore: Compass,
   forum: ChatsCircle,

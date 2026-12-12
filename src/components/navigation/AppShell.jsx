@@ -409,12 +409,16 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
               }`
             }
           >
-            <Icon name={item.icon} className="text-title-lg" />
-            <span className="truncate max-w-[64px]">{item.label.split(' ')[0]}</span>
-            {item.badge > 0 && (
-              <span className="absolute top-0.5 right-1.5 w-4 h-4 rounded-full bg-primary text-on-primary text-[10px] flex items-center justify-center font-mono">
-                {item.badge}
-              </span>
+            {({ isActive }) => (
+              <>
+                <Icon name={item.icon} weight={isActive ? 'duotone' : 'regular'} className="text-title-lg" />
+                <span className="truncate max-w-[64px]">{item.label.split(' ')[0]}</span>
+                {item.badge > 0 && (
+                  <span className="absolute top-0.5 right-1.5 w-4 h-4 rounded-full bg-primary text-on-primary text-[10px] flex items-center justify-center font-mono">
+                    {item.badge}
+                  </span>
+                )}
+              </>
             )}
           </NavLink>
         ))}
