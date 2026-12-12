@@ -38,7 +38,7 @@ The workshop is the unit of community. Every registration comes with that worksh
 
 ## Capabilities and Constraints
 
-- **Roles: participant, conductor, admin.** Decided 12 Dec 2026: sign-up creates Participants only. Admins promote a Participant to Conductor from the Users tab. Admin accounts are set by hand in the Firebase console, the first one included. The sign-up form creates Participants only, and `firestore.rules` refuses any other role when a profile is created.
+- **Roles: participant, conductor, admin.** Decided 12 Dec 2026: sign-up creates Participants only. Admins promote a Participant to Conductor from the Users tab. Admin accounts are set by hand in the Firebase console, the first one included. `firestore.rules` enforces this: it refuses any role other than Participant when a profile is created.
 - **Access control lives in `firestore.rules`.** The role checks in the React code only decide what to show; they protect nothing on their own.
 - **Workshops** have a capacity, a registered count kept in step with registrations by a Firestore transaction, a registration deadline, a status (`upcoming` to `completed`), a published flag, and a learning mode (In-person, Online or Hybrid). Only published workshops are visible to participants.
 - **Single-page app.** React Router handles every path in the browser, so the host must serve `index.html` for every route. `vercel.json` rewrites every path to `index.html`, so deep links and refreshes work on Vercel.
