@@ -301,6 +301,7 @@ export default function CommunitiesPage() {
                 <button
                   type="submit"
                   disabled={!draft.trim() || sending}
+                  aria-label={sending ? 'Sending...' : 'Send message'}
                   className="rounded-full bg-primary text-on-primary px-5 py-2.5 font-label text-label-lg hover:bg-primary/90 disabled:opacity-50 inline-flex items-center gap-1.5"
                 >
                   <span className="hidden sm:inline">{sending ? 'Sending...' : 'Send'}</span>

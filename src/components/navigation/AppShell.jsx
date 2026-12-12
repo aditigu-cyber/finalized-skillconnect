@@ -240,14 +240,18 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
                       }`
                     }
                   >
-                    <span className="flex items-center gap-3">
-                      <Icon name={item.icon} className="text-title-lg" />
-                      <span>{item.label}</span>
-                    </span>
-                    {item.badge > 0 && (
-                      <span className="rounded-full bg-primary text-on-primary px-2 py-0.5 font-mono text-mono-sm">
-                        {item.badge}
-                      </span>
+                    {({ isActive }) => (
+                      <>
+                        <span className="flex items-center gap-3">
+                          <Icon name={item.icon} weight={isActive ? 'duotone' : 'regular'} className="text-title-lg" />
+                          <span>{item.label}</span>
+                        </span>
+                        {item.badge > 0 && (
+                          <span className="rounded-full bg-primary text-on-primary px-2 py-0.5 font-mono text-mono-sm">
+                            {item.badge}
+                          </span>
+                        )}
+                      </>
                     )}
                   </NavLink>
                 ))}
@@ -310,6 +314,7 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
                   setCityMenuOpen((v) => !v);
                   setNotifOpen(false);
                 }}
+                aria-label={currentUser?.city || 'Bengaluru'}
                 className="inline-flex items-center gap-1.5 rounded-full bg-soft-lilac text-on-soft-lilac px-3.5 py-2 font-label text-label-lg hover:bg-surface-container-high transition-colors"
               >
                 <Icon name="location_on" className="text-title-md text-primary" aria-hidden="true" />
