@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { CITIES, WORKSHOP_CATEGORIES } from '../../data/mockData';
+import Icon from '../common/Icon';
 
 export default function WorkshopFormModal({
   open,
@@ -127,7 +128,7 @@ export default function WorkshopFormModal({
             className="w-9 h-9 rounded-full hover:bg-soft-lilac flex items-center justify-center"
             aria-label="Close modal"
           >
-            <span className="material-symbols-outlined">close</span>
+            <Icon name="close" />
           </button>
         </div>
 

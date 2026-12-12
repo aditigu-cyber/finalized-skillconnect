@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LEARNING_MODES } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
+import Icon from '../../components/common/Icon';
 
 export default function SelectLearningModePage() {
   const { currentUser, updateProfile } = useAuth();
@@ -24,7 +25,7 @@ export default function SelectLearningModePage() {
             className="w-10 h-10 rounded-full bg-surface border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-low"
             aria-label="Go back"
           >
-            <span className="material-symbols-outlined">arrow_back</span>
+            <Icon name="arrow_back" />
           </button>
           <div className="flex items-center gap-1.5" aria-label="Onboarding step 5 of 6">
             <span className="w-2 h-2 rounded-full bg-primary" />
@@ -64,7 +65,7 @@ export default function SelectLearningModePage() {
                       active ? 'bg-primary text-on-primary' : 'bg-soft-lilac text-primary'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-headline-md">{item.icon}</span>
+                    <Icon name={item.icon} className="text-headline-md" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between gap-2">

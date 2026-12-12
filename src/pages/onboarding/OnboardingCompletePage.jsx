@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
 
 export default function OnboardingCompletePage() {
   const { currentUser, completeOnboarding } = useAuth();
@@ -20,7 +21,7 @@ export default function OnboardingCompletePage() {
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center">
-              <span className="material-symbols-outlined text-title-lg">diversity_3</span>
+              <Icon name="diversity_3" className="text-title-lg" />
             </div>
             <span className="font-headline text-title-lg text-on-surface">SkillConnect</span>
           </div>
@@ -36,7 +37,7 @@ export default function OnboardingCompletePage() {
 
         <section className="rounded-2xl bg-surface p-6 sm:p-8 border border-outline-variant shadow-sm text-center space-y-6 my-auto">
           <div className="w-16 h-16 rounded-2xl bg-mint-green text-success flex items-center justify-center mx-auto">
-            <span className="material-symbols-outlined text-display-lg-mobile">celebration</span>
+            <Icon name="celebration" weight="duotone" className="text-display-lg-mobile" />
           </div>
 
           <div className="space-y-2">

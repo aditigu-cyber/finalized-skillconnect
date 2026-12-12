@@ -10,6 +10,7 @@ import {
 import Hero3DCanvas from '../../components/common/Hero3DCanvas';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
+import Icon from '../../components/common/Icon';
 
 export default function ParticipantDashboardPage() {
   const { currentUser } = useAuth();
@@ -77,7 +78,7 @@ export default function ParticipantDashboardPage() {
         <section className="rounded-2xl bg-soft-lilac border border-outline-variant p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 font-label text-label-sm text-primary">
-              <span className="material-symbols-outlined text-body-md">waving_hand</span>
+              <Icon name="waving_hand" className="text-body-md" />
               Welcome back, {currentUser?.fullName?.split(' ')[0]}
             </span>
             <h1 className="font-display text-display-lg-mobile sm:text-headline-lg text-on-surface">
@@ -108,14 +109,14 @@ export default function ParticipantDashboardPage() {
                 to="/discover"
                 className="rounded-full bg-primary text-on-primary px-6 py-3 font-label text-label-lg hover:bg-primary/90 transition-colors inline-flex items-center gap-2 shadow-sm"
               >
-                <span className="material-symbols-outlined text-title-md">explore</span>
+                <Icon name="explore" className="text-title-md" />
                 Discover Workshops
               </Link>
               <Link
                 to="/cities"
                 className="rounded-full bg-surface border border-outline-variant text-on-surface px-5 py-3 font-label text-label-lg hover:bg-surface-container-low transition-colors inline-flex items-center gap-2"
               >
-                <span className="material-symbols-outlined text-title-md text-primary">location_city</span>
+                <Icon name="location_city" className="text-title-md text-primary" />
                 Explore Cities
               </Link>
             </div>
@@ -140,7 +141,7 @@ export default function ParticipantDashboardPage() {
               </p>
             </div>
             <div className="w-12 h-12 rounded-xl bg-soft-lilac text-primary flex items-center justify-center">
-              <span className="material-symbols-outlined text-headline-md">event_upcoming</span>
+              <Icon name="event_upcoming" className="text-headline-md" />
             </div>
           </Link>
 
@@ -158,7 +159,7 @@ export default function ParticipantDashboardPage() {
               </p>
             </div>
             <div className="w-12 h-12 rounded-xl bg-mint-green text-success flex items-center justify-center">
-              <span className="material-symbols-outlined text-headline-md">fact_check</span>
+              <Icon name="fact_check" className="text-headline-md" />
             </div>
           </Link>
 
@@ -176,7 +177,7 @@ export default function ParticipantDashboardPage() {
               </p>
             </div>
             <div className="w-12 h-12 rounded-xl bg-pastel-pink text-on-pastel-pink flex items-center justify-center">
-              <span className="material-symbols-outlined text-headline-md">workspace_premium</span>
+              <Icon name="workspace_premium" className="text-headline-md" />
             </div>
           </Link>
 
@@ -194,7 +195,7 @@ export default function ParticipantDashboardPage() {
               </p>
             </div>
             <div className="w-12 h-12 rounded-xl bg-soft-blue text-on-soft-blue flex items-center justify-center">
-              <span className="material-symbols-outlined text-headline-md">forum</span>
+              <Icon name="forum" className="text-headline-md" />
             </div>
           </Link>
         </section>
@@ -215,7 +216,7 @@ export default function ParticipantDashboardPage() {
               </div>
             ) : myUpcomingRegs.length === 0 ? (
               <div className="rounded-xl bg-surface border border-outline-variant p-8 text-center space-y-3">
-                <span className="material-symbols-outlined text-display-lg-mobile text-primary">event_available</span>
+                <Icon name="event_available" weight="duotone" className="text-display-lg-mobile text-primary" />
                 <p className="font-title text-title-md text-on-surface">No upcoming workshops yet</p>
                 <p className="font-body text-body-md text-on-surface-muted">
                   Register for a session in {userCity} or online to unlock its workshop community!
@@ -280,7 +281,7 @@ export default function ParticipantDashboardPage() {
                           to={`/communities/${ws.id}`}
                           className="rounded-full bg-soft-lilac text-primary px-4 py-2 font-label text-label-lg hover:bg-surface-container-high transition-colors inline-flex items-center gap-1.5"
                         >
-                          <span className="material-symbols-outlined text-title-md">forum</span>
+                          <Icon name="forum" className="text-title-md" />
                           Open Chat
                         </Link>
                       </div>
@@ -339,7 +340,7 @@ export default function ParticipantDashboardPage() {
         {announcements.length > 0 && (
           <section className="rounded-2xl bg-warm-cream border border-outline-variant p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-title-lg">campaign</span>
+              <Icon name="campaign" className="text-primary text-title-lg" />
               <h2 className="font-headline text-title-lg text-on-warm-cream">Announcements</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
+import Icon from './Icon';
 
 export default function WorkshopCard({ workshop }) {
   const { registrations } = useApp();
@@ -76,7 +77,7 @@ export default function WorkshopCard({ workshop }) {
           </div>
           {userReg && (
             <span className="absolute top-3 right-3 rounded-full bg-success text-on-success px-3 py-1 font-label text-label-sm flex items-center gap-1 shadow-sm">
-              <span className="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+              <Icon name="check_circle" className="text-body-md" aria-hidden="true" />
               {userReg.status === 'completed' ? 'Completed' : 'Registered'}
             </span>
           )}
@@ -90,7 +91,7 @@ export default function WorkshopCard({ workshop }) {
         <div className="p-5 flex-1 flex flex-col justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-label-sm text-on-surface-muted mb-1.5">
-              <span className="material-symbols-outlined text-body-md text-primary" aria-hidden="true">calendar_today</span>
+              <Icon name="calendar_today" className="text-body-md text-primary" aria-hidden="true" />
               <span>{workshop.displayDate || workshop.date} · {workshop.startTime}</span>
             </div>
             <Link to={`/workshops/${workshop.id}`}>
@@ -106,7 +107,7 @@ export default function WorkshopCard({ workshop }) {
           <div className="space-y-3 pt-3 border-t border-outline-variant">
             <div className="flex items-center justify-between text-body-md">
               <div className="flex items-center gap-1.5 text-on-surface-muted min-w-0">
-                <span className="material-symbols-outlined text-body-md text-primary shrink-0" aria-hidden="true">location_on</span>
+                <Icon name="location_on" className="text-body-md text-primary shrink-0" aria-hidden="true" />
                 <span className="truncate">{workshop.city} · {workshop.venue}</span>
               </div>
             </div>
@@ -153,7 +154,7 @@ export default function WorkshopCard({ workshop }) {
                   title="Open Community Chat"
                   aria-label="Open Community Chat"
                 >
-                  <span className="material-symbols-outlined text-title-md">forum</span>
+                  <Icon name="forum" className="text-title-md" />
                 </Link>
               )}
             </div>

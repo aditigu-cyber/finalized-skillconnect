@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
 
 export default function ForgotPasswordPage() {
   const { resetPassword, isFirebaseConfigured } = useAuth();
@@ -34,13 +35,13 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen w-full bg-soft-lilac text-on-surface flex flex-col justify-center px-6 py-8">
       <div className="w-full max-w-md mx-auto space-y-6">
         <Link to="/login" className="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline">
-          <span className="material-symbols-outlined text-title-md">arrow_back</span>
+          <Icon name="arrow_back" className="text-title-md" />
           Back to Login
         </Link>
 
         <div className="rounded-2xl bg-surface p-6 sm:p-8 border border-outline-variant shadow-sm space-y-5">
           <div className="w-12 h-12 rounded-xl bg-soft-lilac text-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-headline-md">lock_reset</span>
+            <Icon name="lock_reset" className="text-headline-md" />
           </div>
 
           <div>
@@ -59,7 +60,7 @@ export default function ForgotPasswordPage() {
           {sent ? (
             <div className="rounded-xl bg-mint-green/60 border border-success/20 p-4 space-y-2">
               <p className="font-title text-title-md text-on-mint-green flex items-center gap-2">
-                <span className="material-symbols-outlined text-success">mark_email_read</span>
+                <Icon name="mark_email_read" className="text-success" />
                 Reset email sent
               </p>
               <p className="font-body text-body-md text-on-mint-green">

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CITIES } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
 
 export default function SelectCityPage() {
   const { currentUser, updateProfile } = useAuth();
@@ -37,7 +38,7 @@ export default function SelectCityPage() {
             className="w-10 h-10 rounded-full bg-surface border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-low"
             aria-label="Go back"
           >
-            <span className="material-symbols-outlined">arrow_back</span>
+            <Icon name="arrow_back" />
           </button>
           <div className="flex items-center gap-1.5" aria-label="Onboarding step 4 of 6">
             <span className="w-2 h-2 rounded-full bg-primary" />
@@ -60,7 +61,7 @@ export default function SelectCityPage() {
 
           <div className="relative">
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-muted">
-              <span className="material-symbols-outlined text-title-lg">search</span>
+              <Icon name="search" className="text-title-lg" />
             </span>
             <input
               type="search"
@@ -91,7 +92,7 @@ export default function SelectCityPage() {
                         active ? 'bg-primary text-on-primary' : 'bg-soft-lilac text-primary'
                       }`}
                     >
-                      <span className="material-symbols-outlined">location_city</span>
+                      <Icon name="location_city" />
                     </div>
                     <div className="min-w-0">
                       <h2 className="font-title text-title-md text-on-surface">
@@ -107,7 +108,7 @@ export default function SelectCityPage() {
                       active ? 'bg-primary border-primary text-on-primary' : 'border-outline'
                     }`}
                   >
-                    {active && <span className="material-symbols-outlined text-body-md">check</span>}
+                    {active && <Icon name="check" className="text-body-md" />}
                   </span>
                 </button>
               );

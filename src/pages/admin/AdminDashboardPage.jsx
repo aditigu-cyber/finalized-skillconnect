@@ -21,6 +21,7 @@ import WorkshopFormModal from '../../components/forms/WorkshopFormModal';
 import { AnimatedCounter, PageTransition } from '../../components/common/MotionPrimitives';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
 
 const CHART_COLORS = ['#7651D5', '#BFA6F6', '#1B6B4A', '#6098F0', '#F08AB8', '#E5A93C'];
 
@@ -205,7 +206,7 @@ export default function AdminDashboardPage() {
               }}
               className="rounded-full bg-primary text-on-primary px-5 py-2.5 font-label text-label-lg hover:bg-primary/90 inline-flex items-center gap-1.5 shadow-sm"
             >
-              <span className="material-symbols-outlined text-title-md">add</span>
+              <Icon name="add" className="text-title-md" />
               Create Workshop
             </button>
           </div>

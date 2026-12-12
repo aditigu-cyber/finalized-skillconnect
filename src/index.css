@@ -23,22 +23,6 @@
   .font-title { font-stretch: 104%; }
 }
 
-.material-symbols-outlined {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  line-height: 1 !important;
-  box-sizing: content-box;
-  overflow: hidden;
-  white-space: nowrap;
-  direction: ltr;
-  vertical-align: middle;
-}
-
-.material-symbols-filled {
-  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
-}
-
 /* Subtle custom scrollbars matching surface-container-high */
 ::-webkit-scrollbar {
   width: 6px;

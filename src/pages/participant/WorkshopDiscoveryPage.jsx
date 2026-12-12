@@ -4,6 +4,7 @@ import AppShell from '../../components/navigation/AppShell';
 import WorkshopCard from '../../components/common/WorkshopCard';
 import { useApp } from '../../context/AppContext';
 import { CITIES, WORKSHOP_CATEGORIES } from '../../data/mockData';
+import Icon from '../../components/common/Icon';
 
 export default function WorkshopDiscoveryPage() {
   const { workshops } = useApp();
@@ -174,7 +175,7 @@ export default function WorkshopDiscoveryPage() {
         {/* Results Grid */}
         {filtered.length === 0 ? (
           <div className="rounded-2xl bg-surface border border-outline-variant p-12 text-center space-y-3">
-            <span className="material-symbols-outlined text-display-lg text-primary">search_off</span>
+            <Icon name="search_off" weight="duotone" className="text-display-lg text-primary" />
             <h2 className="font-headline text-title-lg text-on-surface">No workshops match your filters</h2>
             <p className="font-body text-body-md text-on-surface-muted">
               Try clearing a city or category filter to discover more sessions.

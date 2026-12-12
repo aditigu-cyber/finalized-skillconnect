@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { subscribeCommunityMessages } from '../../services/communityService';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
 
 export default function CommunitiesPage() {
   const { workshopId } = useParams();
@@ -87,7 +88,7 @@ export default function CommunitiesPage() {
           <div className="flex-1 overflow-y-auto divide-y divide-outline-variant">
             {myCommunities.length === 0 ? (
               <div className="p-6 text-center space-y-3">
-                <span className="material-symbols-outlined text-display-lg-mobile text-primary">forum</span>
+                <Icon name="forum" className="text-display-lg-mobile text-primary" />
                 <p className="font-title text-title-md text-on-surface">No communities yet</p>
                 <p className="font-body text-body-md text-on-surface-muted">
                   Register for a workshop to automatically join its dedicated community chat.
@@ -151,7 +152,7 @@ export default function CommunitiesPage() {
         >
           {!activeWorkshop ? (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-3">
-              <span className="material-symbols-outlined text-display-lg text-primary">chat_bubble_outline</span>
+              <Icon name="chat_bubble_outline" weight="duotone" className="text-display-lg text-primary" />
               <h2 className="font-headline text-headline-md text-on-surface">Select a workshop community</h2>
               <p className="font-body text-body-md text-on-surface-muted max-w-md">
                 Every workshop on SkillConnect has its own private space for registered participants and admins.
@@ -160,7 +161,7 @@ export default function CommunitiesPage() {
           ) : !hasAccess ? (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4">
               <div className="w-16 h-16 rounded-2xl bg-soft-lilac text-primary flex items-center justify-center">
-                <span className="material-symbols-outlined text-headline-lg">lock</span>
+                <Icon name="lock" weight="duotone" className="text-headline-lg" />
               </div>
               <h2 className="font-headline text-headline-md text-on-surface">
                 {activeWorkshop.communityName} is for registered participants
@@ -186,7 +187,7 @@ export default function CommunitiesPage() {
                     className="md:hidden p-1.5 rounded-full hover:bg-soft-lilac text-on-surface"
                     aria-label="Back to communities"
                   >
-                    <span className="material-symbols-outlined">arrow_back</span>
+                    <Icon name="arrow_back" />
                   </button>
                   <img
                     src={activeWorkshop.coverImage}
@@ -214,7 +215,7 @@ export default function CommunitiesPage() {
                     to={`/communities/${activeWorkshop.id}/info`}
                     className="inline-flex items-center gap-1.5 rounded-full bg-soft-lilac text-primary px-3.5 py-1.5 font-label text-label-sm hover:bg-surface-container-high"
                   >
-                    <span className="material-symbols-outlined text-body-md">info</span>
+                    <Icon name="info" className="text-body-md" />
                     Group Info
                   </Link>
                 </div>
@@ -223,9 +224,7 @@ export default function CommunitiesPage() {
               {/* Pinned Announcement */}
               {pinnedMsg && (
                 <div className="bg-warm-cream border-b border-outline-variant px-4 sm:px-6 py-2.5 flex items-start gap-2.5">
-                  <span className="material-symbols-outlined text-primary text-title-md shrink-0 mt-0.5">
-                    push_pin
-                  </span>
+                  <Icon name="push_pin" className="text-primary text-title-md shrink-0 mt-0.5" />
                   <div className="min-w-0 flex-1">
                     <p className="font-label text-label-sm text-primary">
                       Pinned by {pinnedMsg.senderName}
@@ -305,7 +304,7 @@ export default function CommunitiesPage() {
                   className="rounded-full bg-primary text-on-primary px-5 py-2.5 font-label text-label-lg hover:bg-primary/90 disabled:opacity-50 inline-flex items-center gap-1.5"
                 >
                   <span className="hidden sm:inline">{sending ? 'Sending...' : 'Send'}</span>
-                  <span className="material-symbols-outlined text-title-md">send</span>
+                  <Icon name="send" className="text-title-md" />
                 </button>
               </form>
             </>

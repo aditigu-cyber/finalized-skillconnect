@@ -6,6 +6,7 @@ import { AnimatedProgressBar, PageTransition } from '../../components/common/Mot
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
 
 export default function WorkshopDetailsPage() {
   const { id } = useParams();
@@ -101,7 +102,7 @@ export default function WorkshopDetailsPage() {
           to="/discover"
           className="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline"
         >
-          <span className="material-symbols-outlined text-title-md">arrow_back</span>
+          <Icon name="arrow_back" className="text-title-md" />
           Back to Workshops
         </Link>
 
@@ -157,9 +158,7 @@ export default function WorkshopDetailsPage() {
                     <ul className="space-y-2.5">
                       {workshop.learningOutcomes.map((outcome, idx) => (
                         <li key={idx} className="flex items-start gap-2.5 font-body text-body-md text-on-surface">
-                          <span className="material-symbols-outlined text-success text-title-md shrink-0 mt-0.5">
-                            check_circle
-                          </span>
+                          <Icon name="check_circle" className="text-success text-title-md shrink-0 mt-0.5" />
                           <span>{outcome}</span>
                         </li>
                       ))}
@@ -189,7 +188,7 @@ export default function WorkshopDetailsPage() {
               <div className="space-y-3">
                 <div className="flex items-center gap-3 text-body-md">
                   <span className="w-9 h-9 rounded-lg bg-soft-lilac text-primary flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-title-md">calendar_today</span>
+                    <Icon name="calendar_today" className="text-title-md" />
                   </span>
                   <div>
                     <p className="font-label text-label-lg text-on-surface">{workshop.displayDate || workshop.date}</p>
@@ -201,7 +200,7 @@ export default function WorkshopDetailsPage() {
 
                 <div className="flex items-center gap-3 text-body-md">
                   <span className="w-9 h-9 rounded-lg bg-soft-lilac text-primary flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-title-md">location_on</span>
+                    <Icon name="location_on" className="text-title-md" />
                   </span>
                   <div>
                     <p className="font-label text-label-lg text-on-surface">{workshop.city}</p>
@@ -227,7 +226,7 @@ export default function WorkshopDetailsPage() {
                 <div className="space-y-3">
                   <div className="rounded-xl bg-mint-green/60 border border-success/20 p-4 space-y-1">
                     <div className="flex items-center gap-2 text-success font-label text-label-lg">
-                      <span className="material-symbols-outlined text-title-md">verified</span>
+                      <Icon name="verified" className="text-title-md" />
                       Registration Confirmed
                     </div>
                     <p className="font-mono text-mono-sm text-on-mint-green">Pass ID: {userReg.id}</p>
@@ -238,7 +237,7 @@ export default function WorkshopDetailsPage() {
                     onClick={() => navigate(`/communities/${workshop.id}`)}
                     className="w-full rounded-full bg-primary text-on-primary py-3.5 font-label text-label-lg hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
                   >
-                    <span className="material-symbols-outlined text-title-md">forum</span>
+                    <Icon name="forum" className="text-title-md" />
                     Open Workshop Community
                   </button>
 
@@ -272,9 +271,7 @@ export default function WorkshopDetailsPage() {
 
               <div className="rounded-xl bg-soft-lilac/70 border border-outline-variant p-4 space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary text-title-md">
-                    {userReg ? 'lock_open' : 'lock'}
-                  </span>
+                  <Icon name={userReg ? 'lock_open' : 'lock'} className="text-primary text-title-md" />
                   <h3 className="font-headline text-title-md text-on-surface">Private Workshop Community</h3>
                 </div>
                 <p className="font-body text-label-sm text-on-surface-muted">

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
 
 export default function RegisterPage() {
   const { registerAccount, isFirebaseConfigured } = useAuth();
@@ -49,7 +50,7 @@ export default function RegisterPage() {
         <header className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
-              <span className="material-symbols-outlined text-headline-md">diversity_3</span>
+              <Icon name="diversity_3" className="text-headline-md" />
             </div>
             <span className="font-headline text-title-lg text-on-surface">SkillConnect</span>
           </Link>
@@ -87,7 +88,7 @@ export default function RegisterPage() {
 
           {error && (
             <div className="rounded-xl bg-error/10 border border-error/30 px-4 py-3 text-body-md text-error flex items-center gap-2">
-              <span className="material-symbols-outlined text-title-md shrink-0">error</span>
+              <Icon name="error" className="text-title-md shrink-0" />
               <span>{error}</span>
             </div>
           )}

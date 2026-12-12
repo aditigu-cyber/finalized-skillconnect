@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
 
 export default function LoginPage() {
   const { login, isFirebaseConfigured, authError } = useAuth();
@@ -47,7 +48,7 @@ export default function LoginPage() {
         <header className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
-              <span className="material-symbols-outlined text-headline-md" aria-hidden="true">diversity_3</span>
+              <Icon name="diversity_3" className="text-headline-md" aria-hidden="true" />
             </div>
             <div className="flex flex-col">
               <span className="font-headline text-title-lg text-on-surface leading-none">SkillConnect</span>
@@ -62,7 +63,7 @@ export default function LoginPage() {
         <div className="rounded-2xl bg-surface p-6 sm:p-8 border border-outline-variant shadow-sm space-y-6">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-soft-lilac px-3 py-1 font-label text-label-sm text-primary mb-3">
-              <span className="material-symbols-outlined text-body-md">verified_user</span>
+              <Icon name="verified_user" className="text-body-md" />
               SkillConnect Account Sign In
             </span>
             <h1 className="font-headline text-headline-lg text-on-surface">Welcome back</h1>
@@ -79,7 +80,7 @@ export default function LoginPage() {
 
           {(error || authError) && (
             <div className="rounded-xl bg-error/10 border border-error/30 px-4 py-3 text-body-md text-error flex items-center gap-2">
-              <span className="material-symbols-outlined text-title-md shrink-0">error</span>
+              <Icon name="error" className="text-title-md shrink-0" />
               <span>{error || authError}</span>
             </div>
           )}

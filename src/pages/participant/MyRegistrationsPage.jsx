@@ -6,6 +6,7 @@ import CertificateModal from '../../components/common/CertificateModal';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
 
 export default function MyRegistrationsPage() {
   const { currentUser } = useAuth();
@@ -96,7 +97,7 @@ export default function MyRegistrationsPage() {
           </div>
         ) : activeList.length === 0 ? (
           <div className="rounded-2xl bg-surface border border-outline-variant p-12 text-center space-y-3">
-            <span className="material-symbols-outlined text-display-lg text-primary">confirmation_number</span>
+            <Icon name="confirmation_number" weight="duotone" className="text-display-lg text-primary" />
             <h2 className="font-headline text-title-lg text-on-surface">No {tab} registrations</h2>
             <p className="font-body text-body-md text-on-surface-muted">
               {tab === 'upcoming'
@@ -147,7 +148,7 @@ export default function MyRegistrationsPage() {
                         onClick={() => setCertTarget({ workshop: ws, passId: reg.id })}
                         className="rounded-full bg-mint-green text-on-mint-green px-4 py-2 font-label text-label-lg hover:opacity-90 inline-flex items-center gap-1.5"
                       >
-                        <span className="material-symbols-outlined text-title-md">workspace_premium</span>
+                        <Icon name="workspace_premium" className="text-title-md" />
                         View Certificate
                       </button>
                     )}
@@ -193,7 +194,7 @@ export default function MyRegistrationsPage() {
                         onClick={() => setCertTarget({ workshop: ws, passId: reg.id })}
                         className="rounded-full bg-mint-green text-on-mint-green px-4 py-2 font-label text-label-lg hover:opacity-90 inline-flex items-center gap-1.5"
                       >
-                        <span className="material-symbols-outlined text-title-md">workspace_premium</span>
+                        <Icon name="workspace_premium" className="text-title-md" />
                         View Certificate
                       </button>
                     )}
@@ -203,7 +204,7 @@ export default function MyRegistrationsPage() {
                         to={`/communities/${ws.id}`}
                         className="rounded-full bg-soft-lilac text-primary px-4 py-2 font-label text-label-lg hover:bg-surface-container-high inline-flex items-center gap-1.5"
                       >
-                        <span className="material-symbols-outlined text-title-md">forum</span>
+                        <Icon name="forum" className="text-title-md" />
                         Open Community
                       </Link>
                     )}

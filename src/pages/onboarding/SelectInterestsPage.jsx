@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { INTEREST_OPTIONS } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
 
 export default function SelectInterestsPage() {
   const { currentUser, updateProfile } = useAuth();
@@ -34,7 +35,7 @@ export default function SelectInterestsPage() {
             className="w-10 h-10 rounded-full bg-surface border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-low"
             aria-label="Go back"
           >
-            <span className="material-symbols-outlined">arrow_back</span>
+            <Icon name="arrow_back" />
           </button>
           <div className="flex items-center gap-1.5" aria-label="Onboarding step 3 of 6">
             <span className="w-2 h-2 rounded-full bg-primary" />
@@ -74,7 +75,7 @@ export default function SelectInterestsPage() {
                       isSelected ? 'bg-on-primary/20 text-on-primary' : 'bg-soft-lilac text-primary'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-title-md">{item.icon}</span>
+                    <Icon name={item.icon} weight="duotone" className="text-title-md" />
                   </span>
                   <span className="min-w-0 font-label text-label-lg leading-tight">{item.label}</span>
                 </button>

@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../../context/ToastContext';
 import { CITIES } from '../../data/mockData';
+import Icon from '../common/Icon';
 
 export default function AppShell({ children, searchQuery = '', onSearchChange }) {
   const { currentUser, logout, updateProfile } = useAuth();
@@ -123,9 +124,7 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
             className="flex items-center gap-2.5 px-2"
           >
             <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                diversity_3
-              </span>
+              <Icon name="diversity_3" className="text-title-lg" aria-hidden="true" />
             </div>
             <div className="flex flex-col">
               <span className="font-headline text-title-lg text-on-surface leading-none">
@@ -158,14 +157,7 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
                 {({ isActive }) => (
                   <>
                     <span className="flex items-center gap-3">
-                      <span
-                        className={`material-symbols-outlined text-title-lg ${
-                          isActive ? 'material-symbols-filled' : ''
-                        }`}
-                        aria-hidden="true"
-                      >
-                        {item.icon}
-                      </span>
+                      <Icon name={item.icon} weight={isActive ? 'duotone' : 'regular'} className="text-title-lg" />
                       <span>{item.label}</span>
                     </span>
                     {item.badge > 0 && (
@@ -208,7 +200,7 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
             aria-label="Log out"
             className="p-1.5 rounded-full text-on-surface-muted hover:text-error hover:bg-surface transition-colors"
           >
-            <span className="material-symbols-outlined text-title-md">logout</span>
+            <Icon name="logout" className="text-title-md" />
           </button>
         </div>
       </aside>
@@ -222,7 +214,7 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center">
-                    <span className="material-symbols-outlined text-title-lg">diversity_3</span>
+                    <Icon name="diversity_3" className="text-title-lg" />
                   </div>
                   <span className="font-headline text-title-lg text-on-surface">SkillConnect</span>
                 </div>
@@ -232,7 +224,7 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
                   className="p-2 rounded-full hover:bg-soft-lilac"
                   aria-label="Close menu"
                 >
-                  <span className="material-symbols-outlined">close</span>
+                  <Icon name="close" />
                 </button>
               </div>
               <nav className="flex flex-col gap-1.5">
@@ -249,7 +241,7 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
                     }
                   >
                     <span className="flex items-center gap-3">
-                      <span className="material-symbols-outlined text-title-lg">{item.icon}</span>
+                      <Icon name={item.icon} className="text-title-lg" />
                       <span>{item.label}</span>
                     </span>
                     {item.badge > 0 && (
@@ -266,7 +258,7 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
               onClick={handleLogout}
               className="w-full rounded-full border border-outline-variant py-2.5 font-label text-label-lg text-error flex items-center justify-center gap-2"
             >
-              <span className="material-symbols-outlined text-title-md">logout</span>
+              <Icon name="logout" className="text-title-md" />
               Log Out
             </button>
           </div>
@@ -284,7 +276,7 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
               className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-soft-lilac text-primary shrink-0"
               aria-label="Open menu"
             >
-              <span className="material-symbols-outlined">menu</span>
+              <Icon name="menu" />
             </button>
 
             <form onSubmit={handleSearchSubmit} className="flex-1 max-w-xl">
@@ -293,7 +285,7 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
                   className="absolute left-4 text-on-surface-muted pointer-events-none"
                   aria-hidden="true"
                 >
-                  <span className="material-symbols-outlined text-title-lg">search</span>
+                  <Icon name="search" className="text-title-lg" />
                 </span>
                 <input
                   type="search"
@@ -320,13 +312,9 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
                 }}
                 className="inline-flex items-center gap-1.5 rounded-full bg-soft-lilac text-on-soft-lilac px-3.5 py-2 font-label text-label-lg hover:bg-surface-container-high transition-colors"
               >
-                <span className="material-symbols-outlined text-title-md text-primary" aria-hidden="true">
-                  location_on
-                </span>
+                <Icon name="location_on" className="text-title-md text-primary" aria-hidden="true" />
                 <span className="hidden sm:inline">{currentUser?.city || 'Bengaluru'}</span>
-                <span className="material-symbols-outlined text-body-md text-on-surface-muted" aria-hidden="true">
-                  expand_more
-                </span>
+                <Icon name="expand_more" className="text-body-md text-on-surface-muted" aria-hidden="true" />
               </button>
 
               {cityMenuOpen && (
@@ -348,7 +336,7 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
                       >
                         <span>{c.name}</span>
                         {currentUser?.city === c.name && (
-                          <span className="material-symbols-outlined text-body-md text-primary">check</span>
+                          <Icon name="check" className="text-body-md text-primary" />
                         )}
                       </button>
                     ))}
@@ -368,9 +356,7 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
                 aria-label="Notifications"
                 className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-soft-lilac border border-outline-variant text-on-soft-lilac hover:bg-surface-container-high transition-colors"
               >
-                <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                  notifications
-                </span>
+                <Icon name="notifications" className="text-title-lg" aria-hidden="true" />
                 {recentNotifications.length > 0 && (
                   <span className="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-primary" />
                 )}
@@ -423,7 +409,7 @@ export default function AppShell({ children, searchQuery = '', onSearchChange })
               }`
             }
           >
-            <span className="material-symbols-outlined text-title-lg">{item.icon}</span>
+            <Icon name={item.icon} className="text-title-lg" />
             <span className="truncate max-w-[64px]">{item.label.split(' ')[0]}</span>
             {item.badge > 0 && (
               <span className="absolute top-0.5 right-1.5 w-4 h-4 rounded-full bg-primary text-on-primary text-[10px] flex items-center justify-center font-mono">
