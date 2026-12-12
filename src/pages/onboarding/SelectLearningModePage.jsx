@@ -16,13 +16,13 @@ export default function SelectLearningModePage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-soft-lilac text-on-surface flex flex-col justify-between px-6 py-8">
+    <div className="min-h-dvh w-full bg-soft-lilac text-on-surface flex flex-col justify-between px-6 py-8">
       <div className="w-full max-w-lg mx-auto flex-1 flex flex-col justify-between gap-6">
         <header className="flex items-center justify-between">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-10 h-10 rounded-full bg-surface border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-low"
+            className="w-11 h-11 rounded-full bg-surface border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-low"
             aria-label="Go back"
           >
             <Icon name="arrow_back" />
@@ -67,10 +67,11 @@ export default function SelectLearningModePage() {
                   >
                     <Icon name={item.icon} className="text-headline-md" />
                   </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    {/* Below 640 px the badge takes its own line under the title instead of squeezing it. */}
+                    <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                       <h2 className="font-headline text-title-lg text-on-surface">{item.title}</h2>
-                      <span className="rounded-full bg-soft-lilac text-primary px-2.5 py-0.5 font-label text-label-sm">
+                      <span className="shrink-0 whitespace-nowrap rounded-full bg-soft-lilac text-primary px-2.5 py-0.5 font-label text-label-sm">
                         {item.badge}
                       </span>
                     </div>

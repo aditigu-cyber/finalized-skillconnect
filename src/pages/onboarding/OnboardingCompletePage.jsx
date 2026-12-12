@@ -17,7 +17,7 @@ export default function OnboardingCompletePage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-soft-lilac text-on-surface flex flex-col justify-between px-6 py-8">
+    <div className="min-h-dvh w-full bg-soft-lilac text-on-surface flex flex-col justify-between px-6 py-8">
       <div className="w-full max-w-md mx-auto flex-1 flex flex-col justify-between gap-6">
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -49,31 +49,25 @@ export default function OnboardingCompletePage() {
             </p>
           </div>
 
-          <div className="rounded-xl bg-surface-container-low border border-outline-variant p-4 text-left space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="font-label text-label-sm text-on-surface-muted">Selected City</span>
-              <span className="font-label text-label-lg text-primary">{currentUser?.city || 'Bengaluru'}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="font-label text-label-sm text-on-surface-muted">Preferred Mode</span>
-              <span className="font-label text-label-lg text-on-surface">{currentUser?.learningMode || 'Hybrid'}</span>
-            </div>
-            <div>
-              <span className="font-label text-label-sm text-on-surface-muted block mb-1.5">Interests</span>
-              <div className="flex flex-wrap gap-1.5">
-                {(currentUser?.interests?.length ? currentUser.interests : ['AI & Machine Learning', 'Design']).map(
-                  (int) => (
-                    <span
-                      key={int}
-                      className="rounded-full bg-soft-lilac text-primary px-2.5 py-0.5 font-label text-label-sm"
-                    >
-                      {int}
-                    </span>
-                  )
-                )}
-              </div>
-            </div>
-          </div>
+          {/* Labels in the first column, values in the second, so each pair reads across one line. */}
+          <dl className="rounded-xl bg-surface-container-low border border-outline-variant p-4 text-left grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 items-baseline">
+            <dt className="font-label text-label-sm text-on-surface-muted">Selected City</dt>
+            <dd className="min-w-0 font-label text-label-lg text-primary">{currentUser?.city || 'Bengaluru'}</dd>
+            <dt className="font-label text-label-sm text-on-surface-muted">Preferred Mode</dt>
+            <dd className="min-w-0 font-label text-label-lg text-on-surface">{currentUser?.learningMode || 'Hybrid'}</dd>
+            <dt className="font-label text-label-sm text-on-surface-muted">Interests</dt>
+            {/* Chips keep one line; at 360 px the label column wraps instead ("Preferred / Mode"). */}
+            <dd className="flex flex-wrap gap-1.5">
+              {(currentUser?.interests?.length ? currentUser.interests : ['AI & Machine Learning', 'Design']).map((int) => (
+                <span
+                  key={int}
+                  className="whitespace-nowrap rounded-full bg-soft-lilac text-primary px-2.5 py-0.5 font-label text-label-sm"
+                >
+                  {int}
+                </span>
+              ))}
+            </dd>
+          </dl>
 
           <button
             type="button"
