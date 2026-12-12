@@ -1,0 +1,25 @@
+# Dependencies & build output
+node_modules
+dist
+
+# Environment variables (keep .env.example)
+.env
+.env.local
+.env.*
+!.env.example
+
+# Firebase service accounts, keys, and secrets
+*firebase-adminsdk*.json
+*serviceAccount*.json
+service-account*.json
+*.pem
+*.key
+*.p12
+
+# OS / Editor / Logs
+*.log
+.DS_Store
+Thumbs.db
+
+# Unrelated local files
+*.xlsx

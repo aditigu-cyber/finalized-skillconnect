@@ -1,0 +1,183 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function userExists() {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return userExists() && userRole() in ['ADMIN', 'admin'];
+    }
+
+    function isConductor() {
+      return userExists() && userRole() in ['CONDUCTOR', 'conductor'];
+    }
+
+    function isAssignedConductor(workshopId) {
+      let wsPath = /databases/$(database)/documents/workshops/$(workshopId);
+      return isConductor()
+        && exists(wsPath)
+        && get(wsPath).data.conductorId == request.auth.uid;
+    }
+
+    function isActiveParticipant(workshopId) {
+      let regPath = /databases/$(database)/documents/registrations/$(workshopId + '_' + request.auth.uid);
+      return exists(regPath) && get(regPath).data.status != 'cancelled';
+    }
+
+    // 1. Users collection
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+
+      allow create: if isAuthenticated()
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.role in [
+          'PARTICIPANT', 'CONDUCTOR', 'ADMIN',
+          'participant', 'conductor', 'admin'
+        ];
+
+      allow update: if isAuthenticated() && (
+        (
+          request.auth.uid == userId
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'uid', 'createdAt'])
+        )
+        || isAdmin()
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // 2. Workshops collection
+    match /workshops/{workshopId} {
+      allow read: if isAuthenticated() && (
+        resource.data.published == true
+        || isAdmin()
+        || (isConductor() && resource.data.conductorId == request.auth.uid)
+      );
+
+      allow create, delete: if isAdmin();
+
+      allow update: if isAdmin()
+        || (
+          isConductor()
+          && resource.data.conductorId == request.auth.uid
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+            'conductorId',
+            'conductorName',
+            'createdBy',
+            'createdAt',
+            'isDemo',
+            'registeredCount'
+          ])
+        )
+        || (
+          isAuthenticated()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['registeredCount'])
+          && (
+            request.resource.data.registeredCount == resource.data.get('registeredCount', 0) + 1
+            || request.resource.data.registeredCount == resource.data.get('registeredCount', 0) - 1
+          )
+          && request.resource.data.registeredCount >= 0
+          && request.resource.data.registeredCount <= resource.data.capacity
+        );
+    }
+
+    // 3. Registrations collection (doc ID format: {workshopId}_{userId})
+    match /registrations/{regId} {
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid
+        || resource.data.participantId == request.auth.uid
+        || isAdmin()
+        || isAssignedConductor(resource.data.workshopId)
+      );
+
+      allow create: if isAuthenticated()
+        && regId == (request.resource.data.workshopId + '_' + request.auth.uid)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.participantId == request.auth.uid
+        && request.resource.data.status == 'confirmed';
+
+      allow update: if isAdmin()
+        || (
+          isAuthenticated()
+          && (resource.data.userId == request.auth.uid || resource.data.participantId == request.auth.uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status == 'cancelled'
+        )
+        || (
+          isAuthenticated()
+          && regId == (request.resource.data.workshopId + '_' + request.auth.uid)
+          && resource.data.status == 'cancelled'
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.participantId == request.auth.uid
+          && request.resource.data.status == 'confirmed'
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // 4. Attendance collection (doc ID format: {workshopId}_{userId})
+    match /attendance/{attId} {
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid
+        || resource.data.participantId == request.auth.uid
+        || isAdmin()
+        || isAssignedConductor(resource.data.workshopId)
+      );
+
+      allow create: if isAdmin() || isAssignedConductor(request.resource.data.workshopId);
+
+      allow update: if isAdmin() || (
+        isAssignedConductor(resource.data.workshopId)
+        && request.resource.data.workshopId == resource.data.workshopId
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // 5. Top-level Announcements collection
+    match /announcements/{announcementId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 6. Workshop-specific Communities (messages & announcements)
+    match /communities/{workshopId} {
+      match /messages/{messageId} {
+        allow read, create: if isAuthenticated() && (
+          isAdmin()
+          || isAssignedConductor(workshopId)
+          || isActiveParticipant(workshopId)
+        );
+        allow update, delete: if isAdmin();
+      }
+
+      match /announcements/{announcementId} {
+        allow read: if isAuthenticated() && (
+          isAdmin()
+          || isAssignedConductor(workshopId)
+          || isActiveParticipant(workshopId)
+        );
+        allow create, update, delete: if isAdmin() || isAssignedConductor(workshopId);
+      }
+    }
+
+    // 7. Workshop Photos / Community Moments
+    match /workshopPhotos/{photoId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated();
+      allow delete: if isAdmin() || resource.data.userId == request.auth.uid;
+    }
+  }
+}
