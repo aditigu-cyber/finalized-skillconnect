@@ -200,7 +200,7 @@ export default function WorkshopGalleryPage() {
                         <button
                           type="button"
                           onClick={() => toggleLikePhoto(photo.id, liked)}
-                          aria-label={liked ? 'Unlike photo' : 'Like photo'}
+                          aria-label={`Like photo, ${likes.length} ${likes.length === 1 ? 'like' : 'likes'}`}
                           aria-pressed={liked}
                           className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
                             liked ? 'bg-pastel-pink text-on-pastel-pink' : 'bg-surface-container-low text-on-surface-muted'

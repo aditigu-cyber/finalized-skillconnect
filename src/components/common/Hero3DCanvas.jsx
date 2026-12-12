@@ -166,6 +166,7 @@ export default function Hero3DCanvas({ className = 'h-56 w-full' }) {
         s.mat.dispose();
       });
       renderer.dispose();
+      renderer.forceContextLoss();
     };
   }, [prefersReduced]);
 

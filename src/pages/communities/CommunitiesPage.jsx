@@ -91,7 +91,7 @@ export default function CommunitiesPage() {
             <div className="flex-1 overflow-y-auto divide-y divide-outline-variant">
               {myCommunities.length === 0 ? (
                 <div className="p-6 text-center space-y-3">
-                  <Icon name="forum" className="text-display-lg-mobile text-primary" />
+                  <Icon name="forum" weight="duotone" className="text-display-lg-mobile text-primary" />
                   <p className="font-title text-title-md text-on-surface">No communities yet</p>
                   <p className="font-body text-body-md text-on-surface-muted">
                     Register for a workshop to automatically join its dedicated community chat.
@@ -124,7 +124,7 @@ export default function CommunitiesPage() {
                       />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <h2 className="font-title text-title-md text-on-surface truncate">
+                          <h2 className="font-title text-title-md text-on-surface break-words">
                             {ws.communityName}
                           </h2>
                           {unread > 0 && (
@@ -133,10 +133,10 @@ export default function CommunitiesPage() {
                             </span>
                           )}
                         </div>
-                        <p className="font-label text-label-sm text-primary truncate">
+                        <p className="font-label text-label-sm text-primary break-words">
                           {ws.displayDate || ws.date} · {ws.registeredCount || 0} members
                         </p>
-                        <p className="font-body text-body-md text-on-surface-muted truncate mt-0.5">
+                        <p className="font-body text-body-md text-on-surface-muted break-words mt-0.5">
                           {ws.title}
                         </p>
                       </div>
@@ -187,10 +187,10 @@ export default function CommunitiesPage() {
                     <button
                       type="button"
                       onClick={() => navigate('/communities')}
-                      className="md:hidden p-1.5 rounded-full hover:bg-soft-lilac text-on-surface"
+                      className="md:hidden w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-full hover:bg-soft-lilac text-on-surface"
                       aria-label="Back to communities"
                     >
-                      <Icon name="arrow_back" />
+                      <Icon name="arrow_back" className="text-headline-md" />
                     </button>
                     <img
                       src={activeWorkshop.coverImage}

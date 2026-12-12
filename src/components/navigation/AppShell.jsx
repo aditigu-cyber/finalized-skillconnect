@@ -87,6 +87,9 @@ export default function AppShell({ children, searchQuery = '', onSearchChange, f
   const [localSearch, setLocalSearch] = useState(searchQuery);
   const cityButtonRef = useRef(null);
   const cityMenuRef = useRef(null);
+  const menuButtonRef = useRef(null);
+  const drawerRef = useRef(null);
+  const drawerCloseRef = useRef(null);
 
   const role = currentUser?.role || 'participant';
 
@@ -215,6 +218,44 @@ export default function AppShell({ children, searchQuery = '', onSearchChange, f
     } else if (e.key === 'Tab') setCityMenuOpen(false);
   };
 
+  const closeDrawer = () => {
+    setMobileMenuOpen(false);
+    menuButtonRef.current?.focus();
+  };
+
+  // Phone/tablet drawer (modal dialog): focus moves to Close on open, Tab stays inside, Escape closes
+  // and hands focus back to the menu button.
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    drawerCloseRef.current?.focus();
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const focusable = Array.from(
+        drawerRef.current?.querySelectorAll('a[href], button:not([disabled])') || []
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      const inside = drawerRef.current?.contains(active);
+      if (e.shiftKey && (active === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !inside)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
   const handleLogout = async () => {
     await logout();
     showToast('Signed out of SkillConnect', 'info');
@@ -315,8 +356,14 @@ export default function AppShell({ children, searchQuery = '', onSearchChange, f
       {/* Mobile Slide-Over Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-on-surface/40" onClick={() => setMobileMenuOpen(false)} />
-          <div className="relative w-72 max-w-[85vw] bg-surface h-full p-5 flex flex-col justify-between gap-4 z-10 shadow-xl">
+          <div className="fixed inset-0 bg-on-surface/40" onClick={closeDrawer} />
+          <div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            className="relative w-72 max-w-[85vw] bg-surface h-full p-5 flex flex-col justify-between gap-4 z-10 shadow-xl"
+          >
             <div className="space-y-6 overflow-y-auto">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -324,8 +371,9 @@ export default function AppShell({ children, searchQuery = '', onSearchChange, f
                   <span className="font-headline text-title-lg text-on-surface leading-none">SkillConnect</span>
                 </div>
                 <button
+                  ref={drawerCloseRef}
                   type="button"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={closeDrawer}
                   className={`inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full hover:bg-soft-lilac ${focusRing}`}
                   aria-label="Close menu"
                 >
@@ -381,6 +429,7 @@ export default function AppShell({ children, searchQuery = '', onSearchChange, f
         <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant">
           <div className="flex items-center gap-2 md:gap-3 px-4 sm:px-6 lg:px-8 py-2 md:py-3">
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               className={`lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full bg-soft-lilac text-primary shrink-0 ${focusRing}`}
