@@ -49,7 +49,7 @@ Every new account is a **Participant**. Roles are given out, not chosen:
 | Conductor | An admin promotes you from **Users & Conductors**. |
 | Admin | Set by hand in the Firebase console (see [Make yourself the first admin](#4-make-yourself-the-first-admin)). |
 
-The real gatekeeper is [`firestore.rules`](firestore.rules). The app hides screens you can't use, but the database rules are what actually stop a participant from editing a workshop or reading someone else's registration.
+The real gatekeeper is [`firestore.rules`](firestore.rules). The app hides screens you can't use, but the database rules are what actually stop a participant from editing a workshop or reading someone else's registration. They also make sure that you can only like a photo as yourself, that a chat message carries its real sender, and that a workshop's seat count only changes when someone takes or releases their own seat.
 
 ## Built with
 
@@ -117,6 +117,41 @@ Open <http://localhost:5173>. If the keys are missing, the welcome page shows a 
 
 To try the conductor view, sign up a second account, promote it to Conductor from **Users & Conductors**, and assign it a workshop.
 
+### 5. Run against the local emulator (optional)
+
+You can run the whole app offline, with no Firebase project and no cloud data. The Firebase emulators stand in for Authentication and Firestore, and [`firebase.json`](firebase.json) already sets them up. They load [`firestore.rules`](firestore.rules), so the rules behave the same as in production.
+
+You need a JDK (Java) to run the Firestore emulator. JDK 21 or newer is needed, and firebase-tools 15.39 already warns that its version 16 will need Java 25, so Java 25 is the safe choice.
+
+1. Create `.env.local` in the project root (it is git-ignored). A `demo-` project id keeps everything offline, and the emulators accept any API key, so the other four values can be placeholders:
+
+   ```ini
+   VITE_FIREBASE_API_KEY=demo-api-key
+   VITE_FIREBASE_AUTH_DOMAIN=demo-skillconnect.firebaseapp.com
+   VITE_FIREBASE_PROJECT_ID=demo-skillconnect
+   VITE_FIREBASE_MESSAGING_SENDER_ID=000000000000
+   VITE_FIREBASE_APP_ID=demo-app-id
+   VITE_USE_FIREBASE_EMULATORS=true
+   ```
+
+2. Start the emulators in one terminal:
+
+   ```bash
+   npx firebase-tools emulators:start --project demo-skillconnect
+   ```
+
+3. Start the app in a second terminal with `npm run dev` and open <http://localhost:5173>.
+
+The Emulator UI is at <http://127.0.0.1:4000>. The emulators keep data only while they run, so every restart begins empty.
+
+To get an admin account in the emulator:
+
+1. Sign up in the app.
+2. Open the Emulator UI at <http://127.0.0.1:4000> → **Firestore** → `users` → your user's document, and change `role` to `ADMIN`.
+3. Sign out and sign back in, then click **Seed Sample Workshops** on the admin dashboard to load demo data.
+
+To go back to your real Firebase project, delete `.env.local` or remove the `VITE_USE_FIREBASE_EMULATORS` line.
+
 ## Scripts
 
 | Command | What it does |
@@ -156,6 +191,8 @@ src/
 ├── components/              app shell and navigation, workshop card, forms, dialogs, certificate
 └── data/                    demo workshops, cities, categories and interests
 firestore.rules              database security rules
+firebase.json                local emulator setup (Auth and Firestore)
+vercel.json                  serves index.html for every path
 ```
 
 ## Data model
