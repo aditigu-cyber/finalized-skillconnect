@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import Icon from '../common/Icon';
+import BrandMark from '../common/BrandMark';
 
 export function getHomeRouteForRole(role) {
   if (role === 'admin') return '/admin';
@@ -12,9 +12,7 @@ export function getHomeRouteForRole(role) {
 export function AuthLoadingScreen() {
   return (
     <div className="min-h-screen bg-soft-lilac flex flex-col items-center justify-center gap-3 text-on-surface">
-      <div className="w-12 h-12 rounded-2xl bg-primary text-on-primary flex items-center justify-center animate-pulse">
-        <Icon name="diversity_3" className="text-headline-md" />
-      </div>
+      <BrandMark className="w-14 h-14 text-primary motion-safe:animate-pulse" />
       <p className="font-label text-label-lg text-on-surface-muted">Loading SkillConnect...</p>
     </div>
   );

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { isFirebaseConfigured } from '../../firebase/config';
 import Hero3DCanvas from '../../components/common/Hero3DCanvas';
+import BrandMark from '../../components/common/BrandMark';
 import Icon from '../../components/common/Icon';
 
 export default function WelcomePage() {
@@ -32,10 +33,8 @@ export default function WelcomePage() {
       <div className="w-full max-w-md mx-auto flex-1 flex flex-col justify-between gap-8 relative z-10">
         {/* Top Brand & Step Indicator */}
         <header className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
-              <Icon name="diversity_3" className="text-headline-md" aria-hidden="true" />
-            </div>
+          <div className="flex items-center gap-2">
+            <BrandMark className="w-11 h-11 shrink-0 text-primary" />
             <div className="flex flex-col">
               <span className="font-headline text-title-lg text-on-surface leading-none">SkillConnect</span>
               <span className="font-body text-label-sm text-on-surface-muted mt-0.5">Learn Together. Grow Together.</span>

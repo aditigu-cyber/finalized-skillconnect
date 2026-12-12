@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import BrandMark from '../../components/common/BrandMark';
 import Icon from '../../components/common/Icon';
 
 export default function OnboardingCompletePage() {
@@ -20,9 +21,7 @@ export default function OnboardingCompletePage() {
       <div className="w-full max-w-md mx-auto flex-1 flex flex-col justify-between gap-6">
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center">
-              <Icon name="diversity_3" className="text-title-lg" />
-            </div>
+            <BrandMark className="w-9 h-9 shrink-0 text-primary" />
             <span className="font-headline text-title-lg text-on-surface">SkillConnect</span>
           </div>
           <div className="flex items-center gap-1.5" aria-label="Onboarding step 6 of 6">

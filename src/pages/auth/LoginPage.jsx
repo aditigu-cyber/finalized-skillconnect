@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import BrandMark from '../../components/common/BrandMark';
 import Icon from '../../components/common/Icon';
 
 export default function LoginPage() {
@@ -46,10 +47,8 @@ export default function LoginPage() {
     <div className="min-h-screen w-full bg-soft-lilac text-on-surface flex flex-col justify-center px-6 py-8">
       <div className="w-full max-w-md mx-auto space-y-6">
         <header className="flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
-              <Icon name="diversity_3" className="text-headline-md" aria-hidden="true" />
-            </div>
+          <Link to="/" className="flex items-center gap-2">
+            <BrandMark className="w-11 h-11 shrink-0 text-primary" />
             <div className="flex flex-col">
               <span className="font-headline text-title-lg text-on-surface leading-none">SkillConnect</span>
               <span className="font-body text-label-sm text-on-surface-muted mt-0.5">Learn Together. Grow Together.</span>
