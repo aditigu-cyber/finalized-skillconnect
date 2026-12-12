@@ -52,6 +52,16 @@ service cloud.firestore {
         && after.get('registeredCount', 0) <= after.capacity;
     }
 
+    // Cancelling releases the seat in the same write: when the workshop exists
+    // and its count is above 0, the count drops by exactly one. A missing
+    // workshop, or a count of 0 or missing, needs no decrement.
+    function seatReleasedWith(workshopId) {
+      let p = workshopPath(workshopId);
+      return !exists(p)
+        || get(p).data.get('registeredCount', 0) <= 0
+        || getAfter(p).data.get('registeredCount', 0) == get(p).data.get('registeredCount', 0) - 1;
+    }
+
     // The same write moves the caller's own registration for this workshop
     // to 'confirmed' from absent or 'cancelled'.
     function takesSeat(workshopId) {
@@ -159,6 +169,12 @@ service cloud.firestore {
               request.resource.data.registeredCount == resource.data.get('registeredCount', 0) - 1
               && releasesSeat(workshopId)
             )
+            || (
+              // the cancel transaction's Math.max(0, n - 1) on a count of 0 or missing
+              resource.data.get('registeredCount', 0) == 0
+              && request.resource.data.registeredCount == 0
+              && releasesSeat(workshopId)
+            )
           )
         );
     }
@@ -166,7 +182,9 @@ service cloud.firestore {
     // 3. Registrations collection (doc ID format: {workshopId}_{userId})
     match /registrations/{regId} {
       allow read: if isAuthenticated() && (
-        resource.data.userId == request.auth.uid
+        // the caller's own not-yet-existing registration, read by the register transaction
+        (resource == null && regId.matches('.+_' + request.auth.uid))
+        || resource.data.userId == request.auth.uid
         || resource.data.participantId == request.auth.uid
         || isAdmin()
         || isAssignedConductor(resource.data.workshopId)
@@ -185,6 +203,7 @@ service cloud.firestore {
           && (resource.data.userId == request.auth.uid || resource.data.participantId == request.auth.uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
           && request.resource.data.status == 'cancelled'
+          && seatReleasedWith(resource.data.workshopId)
         )
         || (
           isAuthenticated()
