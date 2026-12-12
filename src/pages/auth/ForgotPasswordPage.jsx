@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -8,6 +8,7 @@ import Icon from '../../components/common/Icon';
 export default function ForgotPasswordPage() {
   const { resetPassword, isFirebaseConfigured } = useAuth();
   const { showToast } = useToast();
+  const emailId = useId();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -60,7 +61,7 @@ export default function ForgotPasswordPage() {
         {sent ? (
           <div className="rounded-xl bg-mint-green/60 border border-success/20 p-4 space-y-2">
             <p className="font-title text-title-md text-on-mint-green flex items-center gap-2">
-              <Icon name="mark_email_read" className="text-success" />
+              <Icon name="mark_email_read" className="text-success text-headline-md" />
               Reset email sent
             </p>
             <p className="font-body text-body-md text-on-mint-green">
@@ -76,8 +77,9 @@ export default function ForgotPasswordPage() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block font-label text-label-lg text-on-surface mb-1.5">Email address</label>
+              <label htmlFor={emailId} className="block font-label text-label-lg text-on-surface mb-1.5">Email address</label>
               <input
+                id={emailId}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

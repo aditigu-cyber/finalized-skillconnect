@@ -26,7 +26,7 @@ export default function WelcomePage() {
               <span className="font-body text-label-sm text-on-surface-muted mt-0.5 text-balance">Learn Together. Grow Together.</span>
             </div>
           </div>
-          <div className="flex items-center gap-1.5" aria-label="Onboarding step 1 of 6">
+          <div className="flex items-center gap-1.5" role="img" aria-label="Onboarding step 1 of 6">
             <span className="w-6 h-2 rounded-full bg-primary" />
             <span className="w-2 h-2 rounded-full bg-outline" />
             <span className="w-2 h-2 rounded-full bg-outline" />

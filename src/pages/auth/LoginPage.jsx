@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -9,6 +9,8 @@ export default function LoginPage() {
   const { login, isFirebaseConfigured, authError } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const emailId = useId();
+  const passwordId = useId();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -81,8 +83,9 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block font-label text-label-lg text-on-surface mb-2">Email address</label>
+            <label htmlFor={emailId} className="block font-label text-label-lg text-on-surface mb-2">Email address</label>
             <input
+              id={emailId}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -96,7 +99,7 @@ export default function LoginPage() {
             {/* The link's box fills the band between the two inputs (16 px gap + label line + 8 px),
                 so it is a 44 px tap target without overlapping either input. */}
             <div className="flex items-stretch justify-between gap-3 mb-2">
-              <label className="self-center font-label text-label-lg text-on-surface">Password</label>
+              <label htmlFor={passwordId} className="self-center font-label text-label-lg text-on-surface">Password</label>
               <Link
                 to="/forgot-password"
                 className="-mt-4 -mb-2 pt-4 pb-2 min-h-11 inline-flex items-center font-label text-label-sm text-primary hover:underline"
@@ -105,6 +108,7 @@ export default function LoginPage() {
               </Link>
             </div>
             <input
+              id={passwordId}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

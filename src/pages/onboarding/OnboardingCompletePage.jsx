@@ -24,7 +24,7 @@ export default function OnboardingCompletePage() {
             <BrandMark className="w-9 h-9 shrink-0 text-primary" />
             <span className="font-headline text-title-lg text-on-surface">SkillConnect</span>
           </div>
-          <div className="flex items-center gap-1.5" aria-label="Onboarding step 6 of 6">
+          <div className="flex items-center gap-1.5" role="img" aria-label="Onboarding step 6 of 6">
             <span className="w-2 h-2 rounded-full bg-primary" />
             <span className="w-2 h-2 rounded-full bg-primary" />
             <span className="w-2 h-2 rounded-full bg-primary" />

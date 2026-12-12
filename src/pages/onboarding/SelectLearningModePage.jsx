@@ -25,9 +25,9 @@ export default function SelectLearningModePage() {
             className="w-11 h-11 rounded-full bg-surface border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-low"
             aria-label="Go back"
           >
-            <Icon name="arrow_back" />
+            <Icon name="arrow_back" className="text-headline-md" />
           </button>
-          <div className="flex items-center gap-1.5" aria-label="Onboarding step 5 of 6">
+          <div className="flex items-center gap-1.5" role="img" aria-label="Onboarding step 5 of 6">
             <span className="w-2 h-2 rounded-full bg-primary" />
             <span className="w-2 h-2 rounded-full bg-primary" />
             <span className="w-2 h-2 rounded-full bg-primary" />

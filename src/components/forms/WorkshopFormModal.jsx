@@ -125,10 +125,10 @@ export default function WorkshopFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full hover:bg-soft-lilac flex items-center justify-center"
+            className="w-11 h-11 rounded-full hover:bg-soft-lilac flex items-center justify-center"
             aria-label="Close modal"
           >
-            <Icon name="close" />
+            <Icon name="close" className="text-headline-md" />
           </button>
         </div>
 

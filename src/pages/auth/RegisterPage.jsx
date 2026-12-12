@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -9,6 +9,10 @@ export default function RegisterPage() {
   const { registerAccount, isFirebaseConfigured } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const nameId = useId();
+  const emailId = useId();
+  const passwordId = useId();
+  const confirmId = useId();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -49,7 +53,7 @@ export default function RegisterPage() {
     <AuthLayout
       headerAction={
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-1 sm:gap-1.5" aria-label="Onboarding step 2 of 6">
+          <div className="flex items-center gap-1 sm:gap-1.5" role="img" aria-label="Onboarding step 2 of 6">
             <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary" />
             <span className="w-5 h-1.5 sm:w-6 sm:h-2 rounded-full bg-primary" />
             <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-outline" />
@@ -92,8 +96,9 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block font-label text-label-lg text-on-surface mb-1">Full name</label>
+            <label htmlFor={nameId} className="block font-label text-label-lg text-on-surface mb-1">Full name</label>
             <input
+              id={nameId}
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
@@ -103,8 +108,9 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="block font-label text-label-lg text-on-surface mb-1">Email address</label>
+            <label htmlFor={emailId} className="block font-label text-label-lg text-on-surface mb-1">Email address</label>
             <input
+              id={emailId}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -115,8 +121,9 @@ export default function RegisterPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-label text-label-lg text-on-surface mb-1">Password</label>
+              <label htmlFor={passwordId} className="block font-label text-label-lg text-on-surface mb-1">Password</label>
               <input
+                id={passwordId}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -125,8 +132,9 @@ export default function RegisterPage() {
               />
             </div>
             <div>
-              <label className="block font-label text-label-lg text-on-surface mb-1">Confirm password</label>
+              <label htmlFor={confirmId} className="block font-label text-label-lg text-on-surface mb-1">Confirm password</label>
               <input
+                id={confirmId}
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
