@@ -25,6 +25,7 @@ Thumbs.db
 .claude/
 .claude-archive/
 .impeccable/
+.superpowers/
 
 # Firebase emulator output
 firebase-debug.log
