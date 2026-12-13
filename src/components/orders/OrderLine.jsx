@@ -16,7 +16,8 @@ export default function OrderLine({ reg, className = '' }) {
     >
       <Icon name="receipt" className="text-title-md shrink-0" />
       <span className="min-w-0 break-words">
-        Order {formatOrderNumber(reg.orderId)} · {paid ? `Paid ${formatPrice(reg.pricePaid)} (demo)` : 'Free'}
+        Order {formatOrderNumber(reg.orderId)} ·{' '}
+        {paid ? <span className="whitespace-nowrap">Paid {formatPrice(reg.pricePaid)} (demo)</span> : 'Free'}
       </span>
     </Link>
   );

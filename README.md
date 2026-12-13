@@ -39,7 +39,7 @@ SkillConnect treats each workshop as a small community. Registering for a worksh
 - Attendance and rosters across every workshop, and statistics by city.
 - Users and conductors: promote a participant to conductor, or move them back.
 - Platform-wide announcements.
-- **Seed Sample Workshops:** loads 12 demo workshops, all clearly labelled "DEMO DATA", so a fresh project has something to show.
+- **Seed Sample Workshops:** loads 12 demo workshops, all clearly labelled "DEMO DATA", so a fresh project has something to show. On an existing project it also fills in missing or invalid demo prices and moves past demo dates forward by whole weeks.
 
 ## Roles
 
@@ -84,6 +84,7 @@ npm install
 2. **Authentication** → **Sign-in method** → enable **Email/Password**.
 3. **Firestore Database** → **Create database** (production mode is fine; the rules below take over).
 4. **Firestore Database** → **Rules** → replace everything with the contents of [`firestore.rules`](firestore.rules) → **Publish**.
+   - When you update an existing project, publish the new `firestore.rules` before you deploy the front end.
 5. **Project settings** → **Your apps** → add a **Web app**, then copy its config values.
 6. Copy the example environment file and fill in those values:
 
@@ -115,7 +116,7 @@ Open <http://localhost:5173>. If the keys are missing, the welcome page shows a 
 2. In the Firebase console, open **Firestore Database** → `users` → the document with your user ID.
 3. Change the `role` field from `PARTICIPANT` to `ADMIN`.
 4. Sign out and sign back in. You'll land on the admin dashboard.
-5. Click **Seed Sample Workshops** to load the demo workshops.
+5. Click **Seed Sample Workshops** to load the demo workshops. On an existing project it also fills in missing or invalid demo prices and moves past demo dates forward by whole weeks.
 
 To try the conductor view, sign up a second account, promote it to Conductor from **Users & Conductors**, and assign it a workshop.
 
@@ -150,7 +151,7 @@ To get an admin account in the emulator:
 
 1. Sign up in the app.
 2. Open the Emulator UI at <http://127.0.0.1:4000> → **Firestore** → `users` → your user's document, and change `role` to `ADMIN`.
-3. Sign out and sign back in, then click **Seed Sample Workshops** on the admin dashboard to load demo data.
+3. Sign out and sign back in, then click **Seed Sample Workshops** on the admin dashboard to load demo data. On an existing project it also fills in missing or invalid demo prices and moves past demo dates forward by whole weeks.
 
 To go back to your real Firebase project, delete `.env.local` or remove the `VITE_USE_FIREBASE_EMULATORS` line.
 
@@ -204,7 +205,7 @@ All data lives in Cloud Firestore:
 | Collection | Holds | Document ID |
 | --- | --- | --- |
 | `users` | Profile, role, onboarding answers | Firebase Auth user ID |
-| `workshops` | Details, capacity, registered count, conductor, published flag | auto, or `demo-ws-NN` for samples |
+| `workshops` | Details, price, capacity, registered count, conductor, published flag | auto, or `demo-ws-NN` for samples |
 | `registrations` | Who registered for what, pass code, status | `{workshopId}_{userId}` |
 | `orders` | Demo checkouts: workshops, prices, payment method, and what was registered or refunded | auto |
 | `attendance` | Present or absent, and who marked it | `{workshopId}_{userId}` |

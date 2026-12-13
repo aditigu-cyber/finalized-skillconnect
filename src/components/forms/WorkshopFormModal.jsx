@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { CITIES, WORKSHOP_CATEGORIES } from '../../data/mockData';
-import { isValidPrice } from '../../utils/pricing';
+import { isValidPrice, parsePriceInput } from '../../utils/pricing';
 import Icon from '../common/Icon';
 
 const PRICE_ERROR = 'Price must be a whole number of rupees from 0 to 99,999.';
@@ -112,8 +112,8 @@ export default function WorkshopFormModal({
       setError('Maximum capacity must be at least 1.');
       return;
     }
-    // An empty price field means free.
-    const price = String(form.price).trim() === '' ? 0 : Number(form.price);
+    // An empty price field means free, and a typed "-0" is 0 (Firestore would store -0 as a double).
+    const price = parsePriceInput(form.price);
     if (!isValidPrice(price)) {
       showPriceError();
       return;

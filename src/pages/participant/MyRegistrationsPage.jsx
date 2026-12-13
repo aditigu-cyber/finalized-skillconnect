@@ -211,7 +211,7 @@ export default function MyRegistrationsPage() {
                   <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                     <Link
                       to={`/workshops/${ws.id}`}
-                      className="rounded-full border border-outline-variant bg-surface px-4 py-2 min-h-11 font-label text-label-lg text-on-surface hover:bg-surface-container-low"
+                      className="rounded-full border border-outline-variant bg-surface px-4 py-2 min-h-11 font-label text-label-lg text-on-surface hover:bg-surface-container-low inline-flex items-center justify-center"
                     >
                       View Details
                     </Link>

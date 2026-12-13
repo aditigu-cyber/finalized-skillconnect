@@ -63,7 +63,8 @@ export function subscribeRegistrationsForWorkshops(workshopIds, onData, onError)
 }
 
 // Registers the user in one transaction, recording the workshop's current price as pricePaid (and
-// orderId when it comes from a checkout). With expectedPrice, a different live price stops it.
+// orderId when it comes from a checkout). With expectedPrice, a different live price stops it. A
+// registration this order already made counts as done.
 export async function registerForWorkshopAtomic({ workshopId, user, orderId = null, expectedPrice }) {
   if (!db) throw new Error('Firebase is not configured.');
   if (!user?.uid) throw new Error('You must be signed in to register.');
@@ -75,6 +76,12 @@ export async function registerForWorkshopAtomic({ workshopId, user, orderId = nu
   return runTransaction(db, async (tx) => {
     const wsSnap = await tx.get(workshopRef);
     const regSnap = await tx.get(regRef);
+    // Already registered by this same order: a transaction retried after its commit reply was
+    // lost finds its own write, which is a success, not "already registered" (that would mark the
+    // seat it took as refunded).
+    if (orderId && regSnap.exists() && regSnap.data().status === 'confirmed' && regSnap.data().orderId === orderId) {
+      return { id: regId, ...regSnap.data() };
+    }
     const ws = wsSnap.exists() ? wsSnap.data() : null;
     const blocker = registrationBlocker(ws, {
       today: localToday(),

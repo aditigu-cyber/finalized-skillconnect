@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../common/Icon';
 import { formatOrderNumber } from '../../utils/checkout';
-import { formatPrice } from '../../utils/pricing';
+import { formatAmount, formatPrice } from '../../utils/pricing';
 
 const formatDate = (ms) =>
   ms == null ? '' : new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -44,7 +44,10 @@ export default function OrdersList({ orders, loading }) {
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <span className="font-headline text-title-md text-on-surface">{formatPrice(order.amountPaid ?? order.total)}</span>
+                <span className="font-headline text-title-md text-on-surface">
+                  {/* An order that cost money shows an amount (₹0 once all of it is refunded); a free one "Free". */}
+                  {(order.total > 0 ? formatAmount : formatPrice)(order.amountPaid ?? order.total)}
+                </span>
                 <span
                   className={`rounded-full px-2.5 py-0.5 font-label text-label-sm ${
                     done ? 'bg-mint-green text-on-mint-green' : 'bg-soft-blue text-on-soft-blue'

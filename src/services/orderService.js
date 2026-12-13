@@ -68,6 +68,7 @@ export async function completeDemoOrder(orderId, { outcomes, amountPaid }) {
 
 // Live order: onData({ id, ...data, createdAtMs }), or onData(null) when the order does not exist
 // or is not this user's (the rules deny a read of either, so both arrive as permission-denied).
+// Any other listener error goes to onError, so the page can say it could not load the order.
 export function subscribeOrder(orderId, onData, onError) {
   if (!db || !orderId) {
     onData(null);

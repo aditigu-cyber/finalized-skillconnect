@@ -32,7 +32,7 @@ The workshop is the unit of community. Every registration comes with that worksh
 
 - **Participant journey:** Welcome → sign up → onboarding (interests, city, learning mode) → dashboard → Discover (search, category, city, mode, date, seats available, sort) → workshop details → add to cart → demo checkout (order `SC-…`; no money is charged) → pass code `REG-SC-####` → the workshop's community chat → attendance marked by the conductor → certificate of participation → photos in Workshop Photos.
 - **Conductor journey:** dashboard of assigned workshops → roster with search and present/absent marking → announcements to a workshop's community, which also pin into its chat.
-- **Admin journey:** platform overview with charts → workshop management (create, edit, publish/unpublish, delete, assign conductor) → attendance and roster across workshops → city statistics → users and conductors → platform announcements → "Seed Sample Workshops" to load the 12 demo workshops.
+- **Admin journey:** platform overview with charts → workshop management (create, edit, publish/unpublish, delete, assign conductor) → attendance and roster across workshops → city statistics → users and conductors → platform announcements → "Seed Sample Workshops" to load the 12 demo workshops (on an existing project it also fills in missing or invalid demo prices and moves past demo dates forward by whole weeks).
 - **Backend:** Firebase Auth (email and password) and Cloud Firestore on the free Spark plan. There is no Firebase Storage and no Cloud Functions, so photos are compressed in the browser and stored inside Firestore documents, and every server-side rule has to be written as a Firestore security rule.
 - **Hosting:** Vercel, at https://skillconnect-web-delta.vercel.app/
 
@@ -54,7 +54,7 @@ The workshop is the unit of community. Every registration comes with that worksh
 
 ## Evidence on Hand
 
-- 12 sample workshops in `src/data/demoWorkshops.js`, each labelled "DEMO DATA" and attributed to a "Demo Conductor". An Admin loads them with "Seed Sample Workshops".
+- 12 sample workshops in `src/data/demoWorkshops.js`, each labelled "DEMO DATA" and attributed to a "Demo Conductor". An Admin loads them with "Seed Sample Workshops"; on an existing project it also fills in missing or invalid demo prices and moves past demo dates forward by whole weeks.
 - City descriptions and illustrative learner counts in `src/data/mockData.js`.
 - Images: `public/assets/stitch/avatar_default.png` and `onboarding_welcome.png`. Workshop cover images are Unsplash URLs.
 - There are no real users, testimonials, partner organisations, venues or usage numbers. Do not invent any. Every number on screen is either real Firestore data or visibly marked as sample data.

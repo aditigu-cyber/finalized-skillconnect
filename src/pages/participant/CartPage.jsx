@@ -6,7 +6,7 @@ import Icon from '../../components/common/Icon';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
-import { formatPrice, priceOf } from '../../utils/pricing';
+import { formatAmount, formatPrice, priceOf } from '../../utils/pricing';
 import { localToday } from '../../utils/dates';
 import { BLOCKER_TEXT } from '../../utils/eligibility';
 import { planCheckout } from '../../utils/checkout';
@@ -59,6 +59,8 @@ export default function CartPage() {
   const droppedById = new Map((plan?.dropped || []).map((d) => [d.workshopId, d]));
   const total = plan ? plan.total : items.reduce((sum, item) => sum + item.price, 0);
   const canCheckout = Boolean(plan && plan.payable.length > 0);
+  // With nothing payable the total is an amount (₹0); a cart of free workshops stays "Free".
+  const totalText = plan && plan.payable.length === 0 ? formatAmount(0) : formatPrice(total);
 
   useEffect(() => {
     const index = focusAfterRemove.current;
@@ -187,7 +189,7 @@ export default function CartPage() {
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <span className="font-label text-label-lg text-on-surface-muted">Total</span>
                 <span className="font-headline text-headline-md text-on-surface tabular-nums">
-                  {formatPrice(total)}
+                  {totalText}
                 </span>
               </div>
               <button
