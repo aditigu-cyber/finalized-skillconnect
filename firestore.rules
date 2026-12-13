@@ -81,6 +81,11 @@ service cloud.firestore {
         && getAfter(p).data.status == 'cancelled';
     }
 
+    // A workshop's price is whole rupees from 0 to 99,999, or absent (free).
+    function validPrice(data) {
+      return !('price' in data) || (data.price is int && data.price >= 0 && data.price <= 99999);
+    }
+
     // A chat message's senderRole matches what the caller is in this workshop.
     function validSenderRole(workshopId) {
       let role = request.resource.data.senderRole;
@@ -138,9 +143,11 @@ service cloud.firestore {
         || (isConductor() && resource.data.conductorId == request.auth.uid)
       );
 
-      allow create, delete: if isAdmin();
+      allow create: if isAdmin() && validPrice(request.resource.data);
 
-      allow update: if isAdmin()
+      allow delete: if isAdmin();
+
+      allow update: if (isAdmin() && validPrice(request.resource.data))
         || (
           isConductor()
           && resource.data.conductorId == request.auth.uid
@@ -152,6 +159,7 @@ service cloud.firestore {
             'isDemo',
             'registeredCount'
           ])
+          && validPrice(request.resource.data)
         )
         || (
           // Seat count: +1 only alongside the caller taking a seat, -1 only

@@ -153,14 +153,20 @@ export default function AdminDashboardPage() {
     const res = await seedWorkshops();
     setSeeding(false);
     if (res.ok) {
-      if (res.createdCount === 0) {
+      if (res.createdCount === 0 && res.updatedCount === 0) {
         showToast(
           `All ${res.skippedCount} demo workshops already exist in Firestore (no duplicates created).`,
           'info'
         );
-      } else {
+      } else if (res.createdCount === 0) {
         showToast(
-          `Seeded ${res.createdCount} demo workshops into Firestore (${res.skippedCount} skipped).`,
+          `All ${res.skippedCount} demo workshops already exist; updated ${res.updatedCount} with demo prices or new dates.`,
+          'success'
+        );
+      } else {
+        const updated = res.updatedCount > 0 ? ` Updated ${res.updatedCount} existing ones.` : '';
+        showToast(
+          `Seeded ${res.createdCount} demo workshops into Firestore (${res.skippedCount} skipped).${updated}`,
           'success'
         );
       }

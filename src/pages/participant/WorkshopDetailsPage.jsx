@@ -6,6 +6,7 @@ import { AnimatedProgressBar, PageTransition } from '../../components/common/Mot
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { formatPrice, priceOf } from '../../utils/pricing';
 import Icon from '../../components/common/Icon';
 
 const focusRing =
@@ -62,6 +63,7 @@ export default function WorkshopDetailsPage() {
     );
   }
 
+  const price = priceOf(workshop);
   const seatsLeft = Math.max(0, workshop.capacity - (workshop.registeredCount || 0));
   const fillPercent = Math.min(
     100,
@@ -191,44 +193,20 @@ export default function WorkshopDetailsPage() {
             </div>
           </div>
 
-          {/* Right Registration & Community Sidebar: sticky below the top bar from 1024 px. */}
+          {/* Right Registration & Community Sidebar: sticky below the top bar from 1024 px. Price and
+              the register (or cancel) action come first: on a short laptop screen the stuck panel is
+              taller than the space below the top bar, and only its foot may sit below the fold. */}
           <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-2xl bg-surface border border-outline-variant p-6 space-y-5">
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 text-body-md">
-                  <span className="w-9 h-9 rounded-lg bg-soft-lilac text-primary flex items-center justify-center shrink-0">
-                    <Icon name="calendar_today" className="text-title-md" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-label text-label-lg text-on-surface">{workshop.displayDate || workshop.date}</p>
-                    <p className="font-body text-label-sm text-on-surface-muted">
-                      {workshop.startTime} – {workshop.endTime}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 text-body-md">
-                  <span className="w-9 h-9 rounded-lg bg-soft-lilac text-primary flex items-center justify-center shrink-0">
-                    <Icon name="location_on" className="text-title-md" />
-                  </span>
-                  <div className="min-w-0 break-words">
-                    <p className="font-label text-label-lg text-on-surface">{workshop.city}</p>
-                    <p className="font-body text-label-sm text-on-surface-muted">{workshop.venue}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-xl bg-surface-container-low border border-outline-variant p-4 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  <span className="font-label text-label-sm text-on-surface-muted">Seat Availability</span>
-                  <span className="font-mono text-mono-sm text-primary font-semibold">
-                    {seatsLeft} of {workshop.capacity} left
-                  </span>
-                </div>
-                <AnimatedProgressBar percent={fillPercent} />
-                <p className="font-body text-label-sm text-on-surface-muted">
-                  {workshop.registeredCount || 0} participants registered
+              <div>
+                <p className={`font-headline text-headline-md ${price === 0 ? 'text-success' : 'text-on-surface'}`}>
+                  {formatPrice(price)}
                 </p>
+                {price > 0 && (
+                  <p className="mt-1 font-body text-label-sm text-on-surface-muted">
+                    Demo price: no real money is charged.
+                  </p>
+                )}
               </div>
 
               {userReg ? (
@@ -277,6 +255,43 @@ export default function WorkshopDetailsPage() {
                     : 'Register for Workshop'}
                 </button>
               )}
+
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 text-body-md">
+                  <span className="w-9 h-9 rounded-lg bg-soft-lilac text-primary flex items-center justify-center shrink-0">
+                    <Icon name="calendar_today" className="text-title-md" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-label text-label-lg text-on-surface">{workshop.displayDate || workshop.date}</p>
+                    <p className="font-body text-label-sm text-on-surface-muted">
+                      {workshop.startTime} – {workshop.endTime}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 text-body-md">
+                  <span className="w-9 h-9 rounded-lg bg-soft-lilac text-primary flex items-center justify-center shrink-0">
+                    <Icon name="location_on" className="text-title-md" />
+                  </span>
+                  <div className="min-w-0 break-words">
+                    <p className="font-label text-label-lg text-on-surface">{workshop.city}</p>
+                    <p className="font-body text-label-sm text-on-surface-muted">{workshop.venue}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-surface-container-low border border-outline-variant p-4 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <span className="font-label text-label-sm text-on-surface-muted">Seat Availability</span>
+                  <span className="font-mono text-mono-sm text-primary font-semibold">
+                    {seatsLeft} of {workshop.capacity} left
+                  </span>
+                </div>
+                <AnimatedProgressBar percent={fillPercent} />
+                <p className="font-body text-label-sm text-on-surface-muted">
+                  {workshop.registeredCount || 0} participants registered
+                </p>
+              </div>
 
               <div className="rounded-xl bg-soft-lilac/70 border border-outline-variant p-4 space-y-2">
                 <div className="flex items-center gap-2">

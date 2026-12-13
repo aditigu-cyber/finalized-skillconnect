@@ -1,6 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { CITIES, WORKSHOP_CATEGORIES } from '../../data/mockData';
+import { isValidPrice } from '../../utils/pricing';
 import Icon from '../common/Icon';
+
+const PRICE_ERROR = 'Price must be a whole number of rupees from 0 to 99,999.';
 
 export default function WorkshopFormModal({
   open,
@@ -23,6 +26,7 @@ export default function WorkshopFormModal({
     venue: '',
     learningMode: 'In-person',
     capacity: 30,
+    price: 0,
     learningOutcomes: '',
     skillsCovered: '',
     registrationDeadline: '2027-01-19',
@@ -32,6 +36,8 @@ export default function WorkshopFormModal({
     published: true,
   });
   const [error, setError] = useState('');
+  const [priceError, setPriceError] = useState('');
+  const priceRef = useRef(null);
 
   useEffect(() => {
     if (initialData) {
@@ -47,6 +53,7 @@ export default function WorkshopFormModal({
         venue: initialData.venue || '',
         learningMode: initialData.learningMode || 'In-person',
         capacity: initialData.capacity || 30,
+        price: initialData.price ?? 0,
         learningOutcomes: Array.isArray(initialData.learningOutcomes)
           ? initialData.learningOutcomes.join('\n')
           : initialData.learningOutcomes || '',
@@ -73,6 +80,7 @@ export default function WorkshopFormModal({
         venue: '',
         learningMode: 'In-person',
         capacity: 30,
+        price: 0,
         learningOutcomes: '',
         skillsCovered: '',
         registrationDeadline: '2027-01-19',
@@ -83,9 +91,16 @@ export default function WorkshopFormModal({
       });
     }
     setError('');
+    setPriceError('');
   }, [initialData, open]);
 
   if (!open) return null;
+
+  // Shown under the field, which takes focus so the message is in view in the scrolling modal.
+  const showPriceError = () => {
+    setPriceError(PRICE_ERROR);
+    priceRef.current?.focus();
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -97,8 +112,15 @@ export default function WorkshopFormModal({
       setError('Maximum capacity must be at least 1.');
       return;
     }
+    // An empty price field means free.
+    const price = String(form.price).trim() === '' ? 0 : Number(form.price);
+    if (!isValidPrice(price)) {
+      showPriceError();
+      return;
+    }
     onSubmit({
       ...form,
+      price,
       capacity: Number(form.capacity),
       skillsCovered: form.skillsCovered
         .split(',')
@@ -253,6 +275,47 @@ export default function WorkshopFormModal({
                 onChange={(e) => setForm({ ...form, capacity: e.target.value })}
                 className="w-full rounded-xl bg-surface-container-low border border-outline-variant px-4 py-2.5 font-body text-body-md"
               />
+            </div>
+
+            <div>
+              <label htmlFor="workshop-price" className="block font-label text-label-lg mb-1">
+                Price (₹)
+              </label>
+              {/* The browser's own range and step check reports through onInvalid, so a bad price
+                  shows this form's message instead of the browser's bubble. */}
+              <input
+                id="workshop-price"
+                ref={priceRef}
+                type="number"
+                min="0"
+                max="99999"
+                step="1"
+                inputMode="numeric"
+                value={form.price}
+                onChange={(e) => {
+                  setForm({ ...form, price: e.target.value });
+                  setPriceError('');
+                }}
+                onInvalid={(e) => {
+                  e.preventDefault();
+                  showPriceError();
+                }}
+                aria-invalid={priceError ? 'true' : undefined}
+                aria-describedby={
+                  priceError ? 'workshop-price-hint workshop-price-error' : 'workshop-price-hint'
+                }
+                className={`w-full rounded-xl bg-surface-container-low border px-4 py-2.5 font-body text-body-md ${
+                  priceError ? 'border-error' : 'border-outline-variant'
+                }`}
+              />
+              <p id="workshop-price-hint" className="mt-1 font-body text-label-sm text-on-surface-muted">
+                Whole rupees. 0 means free.
+              </p>
+              {priceError && (
+                <p id="workshop-price-error" role="alert" className="mt-1 font-label text-label-sm text-error">
+                  {priceError}
+                </p>
+              )}
             </div>
 
             <div className="sm:col-span-2">
