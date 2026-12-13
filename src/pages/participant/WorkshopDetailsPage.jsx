@@ -11,6 +11,7 @@ import { formatPrice, priceOf } from '../../utils/pricing';
 import { localToday } from '../../utils/dates';
 import { BLOCKER_TEXT, registrationBlocker } from '../../utils/eligibility';
 import Icon from '../../components/common/Icon';
+import OrderLine from '../../components/orders/OrderLine';
 
 const focusRing =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
@@ -245,6 +246,8 @@ export default function WorkshopDetailsPage() {
                       Cancel Registration
                     </button>
                   )}
+
+                  <OrderLine reg={userReg} />
                 </div>
               ) : !cart.enabled ? null : blocker ? (
                 <button
@@ -335,7 +338,11 @@ export default function WorkshopDetailsPage() {
       <ConfirmDialog
         open={confirmCancel}
         title="Cancel registration?"
-        message={`Cancelling your spot for "${workshop.title}" will free up your seat and remove your access to ${workshop.communityName}.`}
+        message={`Cancelling your spot for "${workshop.title}" will free up your seat and remove your access to ${workshop.communityName}.${
+          userReg?.pricePaid > 0
+            ? ` Your ${formatPrice(userReg.pricePaid)} will be marked Refunded (demo). No real money moves.`
+            : ''
+        }`}
         confirmLabel={busy ? 'Cancelling...' : 'Yes, Cancel'}
         destructive
         onConfirm={handleCancelConfirmed}

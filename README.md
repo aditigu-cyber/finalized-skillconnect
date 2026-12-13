@@ -20,9 +20,9 @@ SkillConnect treats each workshop as a small community. Registering for a worksh
 
 - **Onboarding** that asks for your interests, your city and how you like to learn (in person, online or hybrid).
 - **Discover workshops** with search and filters for category, city, learning mode, date and open seats, sorted by date.
-- **Register** for a workshop in one tap. The seat check and the seat count happen in one database transaction, so two people can't both take the last seat. Each registration gets a pass code like `REG-SC-4821`.
+- **Add to cart and check out:** every workshop has a price or is free. Add workshops to a cart and check out once; the payment is a demo and no money is charged. Each seat is taken in its own database transaction at checkout, so two people can't both take the last seat, and each registration gets a pass code like `REG-SC-4821` and an order number like `SC-7KQ2MX`.
 - **Workshop communities:** a group chat for everyone registered, with the conductor's announcements pinned at the top.
-- **My Registrations:** upcoming, completed and cancelled workshops, your attendance, and a certificate of participation you can print or save as a PDF.
+- **My Registrations:** upcoming, completed and cancelled workshops, your orders, your attendance, and a certificate of participation you can print or save as a PDF.
 - **Workshop Photos:** share and like photos from the workshops you attended.
 - **Explore Cities:** browse by city, from Bengaluru, Hubballi, Dharwad and Belagavi to Pune, Mumbai, Hyderabad and more.
 
@@ -51,7 +51,7 @@ Every new account is a **Participant**. Roles are given out, not chosen:
 | Conductor | An admin promotes you from **Users & Conductors**. |
 | Admin | Set by hand in the Firebase console (see [Make yourself the first admin](#4-make-yourself-the-first-admin)). |
 
-The real gatekeeper is [`firestore.rules`](firestore.rules). The app hides screens you can't use, but the database rules are what actually stop a participant from editing a workshop or reading someone else's registration. They also make sure that you can only like a photo as yourself, that a chat message carries its sender's real account and role, and that, admins aside, a workshop's seat count only changes when someone takes or releases their own seat.
+The real gatekeeper is [`firestore.rules`](firestore.rules). The app hides screens you can't use, but the database rules are what actually stop a participant from editing a workshop or reading someone else's registration. They also make sure that you can only like a photo as yourself, that a chat message carries its sender's real account and role, and that, admins aside, a workshop's seat count only changes when someone takes or releases their own seat. They also check that a registration records the workshop's real price, and that an order can only be completed once, by the person who placed it.
 
 ## Built with
 
@@ -206,6 +206,7 @@ All data lives in Cloud Firestore:
 | `users` | Profile, role, onboarding answers | Firebase Auth user ID |
 | `workshops` | Details, capacity, registered count, conductor, published flag | auto, or `demo-ws-NN` for samples |
 | `registrations` | Who registered for what, pass code, status | `{workshopId}_{userId}` |
+| `orders` | Demo checkouts: workshops, prices, payment method, and what was registered or refunded | auto |
 | `attendance` | Present or absent, and who marked it | `{workshopId}_{userId}` |
 | `announcements` | Platform-wide announcements from admins | auto |
 | `communities/{workshopId}/messages` | A workshop's group chat | auto |

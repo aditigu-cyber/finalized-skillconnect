@@ -40,14 +40,14 @@ export default function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-full border border-outline-variant bg-surface px-5 py-2.5 font-label text-label-lg text-on-surface hover:bg-surface-container-low transition-colors duration-state-change"
+            className="rounded-full border border-outline-variant bg-surface px-5 py-2.5 min-h-11 font-label text-label-lg text-on-surface hover:bg-surface-container-low transition-colors duration-state-change"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`rounded-full px-5 py-2.5 font-label text-label-lg transition-colors duration-state-change ${
+            className={`rounded-full px-5 py-2.5 min-h-11 font-label text-label-lg transition-colors duration-state-change ${
               destructive
                 ? 'bg-error text-on-error hover:bg-error/90'
                 : 'bg-primary text-on-primary hover:bg-primary/90'
