@@ -25,6 +25,8 @@ import MyRegistrationsPage from './pages/participant/MyRegistrationsPage';
 import ParticipantProfilePage from './pages/participant/ParticipantProfilePage';
 import WorkshopGalleryPage from './pages/participant/WorkshopGalleryPage';
 import CartPage from './pages/participant/CartPage';
+import CheckoutPage from './pages/participant/CheckoutPage';
+import OrderPage from './pages/participant/OrderPage';
 
 import CommunitiesPage from './pages/communities/CommunitiesPage';
 import CommunityInfoPage from './pages/communities/CommunityInfoPage';
@@ -139,12 +141,28 @@ function AppRoutes() {
         }
       />
 
-      {/* Cart (participants only) */}
+      {/* Cart, checkout and orders (participants only) */}
       <Route
         path="/cart"
         element={
           <ProtectedRoute allowedRoles={['participant']}>
             <CartPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/checkout"
+        element={
+          <ProtectedRoute allowedRoles={['participant']}>
+            <CheckoutPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/orders/:orderId"
+        element={
+          <ProtectedRoute allowedRoles={['participant']}>
+            <OrderPage />
           </ProtectedRoute>
         }
       />
