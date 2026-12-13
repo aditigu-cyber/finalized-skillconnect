@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
+import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 import { CITIES } from '../../data/mockData';
 import BrandMark from '../common/BrandMark';
@@ -78,6 +79,7 @@ function ShellSearch({ value, onChange, onSubmit }) {
 export default function AppShell({ children, searchQuery = '', onSearchChange, fillHeight = false }) {
   const { currentUser, logout, updateProfile } = useAuth();
   const { unreadCounts, registrations, workshops } = useApp();
+  const cart = useCart();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -438,12 +440,20 @@ export default function AppShell({ children, searchQuery = '', onSearchChange, f
               <Icon name="menu" className="text-title-lg" />
             </button>
 
+            {/* With the cart link the bar needs 402 px, so below 410 px a participant sees only the mark;
+                the word stays as the link's accessible name. */}
             <Link
               to={homeRoute}
-              className={`lg:hidden flex items-center gap-1.5 min-h-11 shrink-0 rounded-lg ${focusRing}`}
+              className={`lg:hidden flex items-center justify-center gap-1.5 min-h-11 min-w-11 shrink-0 rounded-lg ${focusRing}`}
             >
               <BrandMark className="w-8 h-8 shrink-0 text-primary" />
-              <span className="font-headline text-title-lg text-on-surface leading-none">SkillConnect</span>
+              <span
+                className={`font-headline text-title-lg text-on-surface leading-none ${
+                  cart.enabled ? 'sr-only min-[410px]:not-sr-only' : ''
+                }`}
+              >
+                SkillConnect
+              </span>
             </Link>
 
             <div className="hidden md:block flex-1 min-w-0 max-w-xl">
@@ -512,6 +522,30 @@ export default function AppShell({ children, searchQuery = '', onSearchChange, f
                   </div>
                 )}
               </div>
+
+              {/* Cart (participants only): the count pill sits on the link's corner. */}
+              {cart.enabled && (
+                <NavLink
+                  to="/cart"
+                  aria-label={
+                    cart.count === 0
+                      ? 'Cart'
+                      : `Cart, ${cart.count} ${cart.count === 1 ? 'workshop' : 'workshops'}`
+                  }
+                  className={({ isActive }) =>
+                    `relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-soft-lilac border hover:bg-surface-container-high transition-colors duration-state-change ${focusRing} ${
+                      isActive ? 'border-primary text-primary' : 'border-outline-variant text-on-soft-lilac'
+                    }`
+                  }
+                >
+                  <Icon name="shopping_cart" className="text-title-lg" />
+                  {cart.count > 0 && (
+                    <span className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-primary text-on-primary font-label text-label-sm leading-none tabular-nums ring-2 ring-surface">
+                      {cart.count}
+                    </span>
+                  )}
+                </NavLink>
+              )}
 
               {/* Notifications */}
               <div className="relative">

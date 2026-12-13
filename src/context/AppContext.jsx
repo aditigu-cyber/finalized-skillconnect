@@ -12,7 +12,6 @@ import {
   subscribeUserRegistrations,
   subscribeAllRegistrations,
   subscribeRegistrationsForWorkshops,
-  registerForWorkshopAtomic,
   cancelRegistrationAtomic,
 } from '../services/registrationService';
 import {
@@ -179,19 +178,6 @@ export function AppProvider({ children }) {
   const trackWorkshopView = useCallback((workshopId) => {
     setRecentlyViewed((prev) => [workshopId, ...prev.filter((id) => id !== workshopId)].slice(0, 6));
   }, []);
-
-  const registerForWorkshop = useCallback(
-    async (workshopId) => {
-      if (!currentUser) return { ok: false, error: 'Please sign in to register.' };
-      try {
-        const reg = await registerForWorkshopAtomic({ workshopId, user: currentUser });
-        return { ok: true, registration: { ...reg, id: reg.passCode || reg.id } };
-      } catch (err) {
-        return { ok: false, error: err?.message || 'Registration failed.' };
-      }
-    },
-    [currentUser]
-  );
 
   const cancelRegistration = useCallback(
     async (regIdOrWorkshopId) => {
@@ -487,7 +473,6 @@ export function AppProvider({ children }) {
         recentlyViewed,
         unreadCounts,
         trackWorkshopView,
-        registerForWorkshop,
         cancelRegistration,
         createWorkshop,
         updateWorkshop,

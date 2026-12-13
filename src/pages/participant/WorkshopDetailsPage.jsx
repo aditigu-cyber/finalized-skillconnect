@@ -1,12 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import AppShell from '../../components/navigation/AppShell';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { AnimatedProgressBar, PageTransition } from '../../components/common/MotionPrimitives';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 import { formatPrice, priceOf } from '../../utils/pricing';
+import { localToday } from '../../utils/dates';
+import { BLOCKER_TEXT, registrationBlocker } from '../../utils/eligibility';
 import Icon from '../../components/common/Icon';
 
 const focusRing =
@@ -20,14 +23,16 @@ export default function WorkshopDetailsPage() {
     workshops,
     registrations,
     loadingData,
-    registerForWorkshop,
     cancelRegistration,
     trackWorkshopView,
   } = useApp();
   const { showToast } = useToast();
+  const cart = useCart();
 
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Set by Add to cart, so the "In cart" link that replaces the button takes over its focus.
+  const focusCartLink = useRef(false);
 
   const workshop = workshops.find((w) => w.id === id);
 
@@ -79,15 +84,17 @@ export default function WorkshopDetailsPage() {
       )
     : null;
 
-  const handleRegister = async () => {
-    setBusy(true);
-    const res = await registerForWorkshop(workshop.id);
-    setBusy(false);
-    if (!res.ok) {
-      showToast(res.error, 'error');
-      return;
-    }
-    showToast(`Registered! Pass ${res.registration.id} issued & community unlocked.`, 'success');
+  // Only a participant without an active registration gets a cart action (conductors and admins get
+  // none); a blocker replaces it with a disabled button that says why.
+  const blocker =
+    cart.enabled && !userReg
+      ? registrationBlocker(workshop, { today: localToday(), userReg: null })
+      : null;
+
+  const handleAddToCart = () => {
+    focusCartLink.current = true;
+    cart.addToCart(workshop);
+    showToast('Added to your cart.', 'success');
   };
 
   const handleCancelConfirmed = async () => {
@@ -239,20 +246,36 @@ export default function WorkshopDetailsPage() {
                     </button>
                   )}
                 </div>
+              ) : !cart.enabled ? null : blocker ? (
+                <button
+                  type="button"
+                  disabled
+                  className="w-full rounded-full bg-surface-container-high text-on-surface-muted py-3.5 font-label text-label-lg cursor-not-allowed"
+                >
+                  {BLOCKER_TEXT[blocker]}
+                </button>
+              ) : cart.isInCart(workshop.id) ? (
+                <Link
+                  to="/cart"
+                  ref={(el) => {
+                    if (el && focusCartLink.current) {
+                      focusCartLink.current = false;
+                      el.focus();
+                    }
+                  }}
+                  className={`w-full rounded-full bg-soft-lilac text-primary py-3.5 font-label text-label-lg hover:bg-surface-container-high transition-colors duration-state-change flex items-center justify-center gap-2 ${focusRing}`}
+                >
+                  <Icon name="check" className="text-title-md" />
+                  In cart · View cart
+                </Link>
               ) : (
                 <button
                   type="button"
-                  disabled={busy || seatsLeft === 0 || workshop.status === 'completed'}
-                  onClick={handleRegister}
-                  className={`w-full rounded-full bg-primary text-on-primary py-3.5 font-label text-label-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-state-change ${focusRing}`}
+                  onClick={handleAddToCart}
+                  className={`w-full rounded-full bg-primary text-on-primary py-3.5 font-label text-label-lg hover:bg-primary/90 transition-colors duration-state-change flex items-center justify-center gap-2 ${focusRing}`}
                 >
-                  {busy
-                    ? 'Confirming seat...'
-                    : workshop.status === 'completed'
-                    ? 'Workshop Completed'
-                    : seatsLeft === 0
-                    ? 'Workshop Full'
-                    : 'Register for Workshop'}
+                  <Icon name="shopping_cart" className="text-title-md" />
+                  Add to cart
                 </button>
               )}
 
