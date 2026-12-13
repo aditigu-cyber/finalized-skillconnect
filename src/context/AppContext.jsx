@@ -49,8 +49,13 @@ export function AppProvider({ children }) {
   const [announcements, setAnnouncements] = useState([]);
   const [workshopPhotos, setWorkshopPhotos] = useState([]);
   const [allUsers, setAllUsers] = useState([]);
-  const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState('');
+  // Loading is derived, not set by an effect: it is true from the very first render with a signed-in
+  // user (and again after a user or role change) until that user's first workshops snapshot or a
+  // listener error arrives, so no page ever judges an empty list that simply has not loaded yet.
+  const listenKey = isFirebaseConfigured && currentUser?.uid ? `${currentUser.uid}:${currentUser.role}` : null;
+  const [loadedKey, setLoadedKey] = useState(null);
+  const loadingData = listenKey !== null && loadedKey !== listenKey;
   const [recentlyViewed, setRecentlyViewed] = useState(() => storage.get('recentlyViewed', []));
   const [unreadCounts, setUnreadCounts] = useState({});
 
@@ -66,11 +71,12 @@ export function AppProvider({ children }) {
       setAttendanceRecords([]);
       setAnnouncements([]);
       setAllUsers([]);
-      setLoadingData(false);
+      setLoadedKey(null);
       return () => {};
     }
 
-    setLoadingData(true);
+    const key = listenKey; // the same uid and role this effect depends on
+    setLoadedKey(null);
     setDataError('');
     const role = currentUser.role;
     const isAdmin = role === 'admin';
@@ -80,12 +86,12 @@ export function AppProvider({ children }) {
       { role, uid: currentUser.uid },
       (list) => {
         setWorkshops(list);
-        setLoadingData(false);
+        setLoadedKey(key);
       },
       (err) => {
         console.error('Workshops listener error:', err);
         setDataError('Failed to load workshops from Firestore.');
-        setLoadingData(false);
+        setLoadedKey(key);
       }
     );
 
