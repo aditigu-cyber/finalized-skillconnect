@@ -81,11 +81,13 @@ service cloud.firestore {
         && getAfter(p).data.status == 'cancelled';
     }
 
-    // The registration records the workshop's current price as pricePaid (a missing price or
-    // pricePaid counts as 0). It reads the same workshop document seatTakenWith reads, so it
-    // costs no new lookup.
+    // The registration records the workshop's current price as pricePaid (a missing pricePaid
+    // counts as 0, and so does a missing or invalid price, as validPrice judges it). It reads the
+    // same workshop document seatTakenWith reads, so it costs no new lookup.
     function pricePaidMatches(workshopId) {
-      return request.resource.data.get('pricePaid', 0) == get(workshopPath(workshopId)).data.get('price', 0);
+      let ws = get(workshopPath(workshopId)).data;
+      let paid = request.resource.data.get('pricePaid', 0);
+      return (validPrice(ws) && paid == ws.get('price', 0)) || (!validPrice(ws) && paid == 0);
     }
 
     // A cancel marks a registration that recorded a price above 0 as 'refunded-demo' (a demo
@@ -323,7 +325,7 @@ service cloud.firestore {
     }
 
     // 8. Demo orders (no real payment). The owner creates one as 'processing' and completes it
-    // once with each workshop's outcome; nobody deletes one.
+    // once with each workshop's outcome; nobody deletes one. Both times are the server's.
     match /orders/{orderId} {
       allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
 
@@ -346,7 +348,8 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'outcomes', 'amountPaid', 'completedAt'])
         && request.resource.data.outcomes is map
         && request.resource.data.amountPaid is int
-        && request.resource.data.amountPaid >= 0;
+        && request.resource.data.amountPaid >= 0
+        && request.resource.data.completedAt == request.time;
     }
   }
 }
