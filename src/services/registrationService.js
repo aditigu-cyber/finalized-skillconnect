@@ -8,6 +8,9 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db } from '../firebase/config';
+import { localToday } from '../utils/dates';
+import { registrationBlocker, BLOCKER_TEXT } from '../utils/eligibility';
+import { priceOf } from '../utils/pricing';
 
 export function subscribeUserRegistrations(uid, onData, onError) {
   if (!db || !uid) return () => {};
@@ -59,7 +62,9 @@ export function subscribeRegistrationsForWorkshops(workshopIds, onData, onError)
   return () => unsubs.forEach((u) => u());
 }
 
-export async function registerForWorkshopAtomic({ workshopId, user }) {
+// Registers the user in one transaction, recording the workshop's current price as pricePaid (and
+// orderId when it comes from a checkout). With expectedPrice, a different live price stops it.
+export async function registerForWorkshopAtomic({ workshopId, user, orderId = null, expectedPrice }) {
   if (!db) throw new Error('Firebase is not configured.');
   if (!user?.uid) throw new Error('You must be signed in to register.');
 
@@ -69,27 +74,21 @@ export async function registerForWorkshopAtomic({ workshopId, user }) {
 
   return runTransaction(db, async (tx) => {
     const wsSnap = await tx.get(workshopRef);
-    if (!wsSnap.exists()) {
-      throw new Error('Workshop not found.');
-    }
-    const ws = wsSnap.data();
-    if (!ws.published) {
-      throw new Error('This workshop is not currently open for registration.');
-    }
-    if (ws.status === 'completed') {
-      throw new Error('This workshop has already completed.');
-    }
-
     const regSnap = await tx.get(regRef);
-    if (regSnap.exists() && regSnap.data().status !== 'cancelled') {
-      throw new Error('You are already registered for this workshop.');
+    const ws = wsSnap.exists() ? wsSnap.data() : null;
+    const blocker = registrationBlocker(ws, {
+      today: localToday(),
+      userReg: regSnap.exists() ? regSnap.data() : null,
+    });
+    if (blocker) {
+      throw new Error(BLOCKER_TEXT[blocker]);
+    }
+    const price = priceOf(ws);
+    if (expectedPrice !== undefined && expectedPrice !== price) {
+      throw new Error('The price of this workshop changed.');
     }
 
     const currentCount = ws.registeredCount || 0;
-    if (currentCount >= ws.capacity) {
-      throw new Error('No seats remaining for this workshop.');
-    }
-
     const passCode = `REG-SC-${Math.floor(1000 + Math.random() * 9000)}`;
     const regData = {
       workshopId,
@@ -102,8 +101,11 @@ export async function registerForWorkshopAtomic({ workshopId, user }) {
       status: 'confirmed',
       registrationDate: serverTimestamp(),
       registeredAt: serverTimestamp(),
+      pricePaid: price,
+      ...(orderId ? { orderId } : {}),
     };
 
+    // A full set, so a refund mark left by an earlier cancel does not carry over.
     tx.set(regRef, regData);
     tx.update(workshopRef, { registeredCount: currentCount + 1 });
 
@@ -125,7 +127,13 @@ export async function cancelRegistrationAtomic({ workshopId, participantId }) {
     const wsSnap = await tx.get(workshopRef);
     const currentCount = wsSnap.exists() ? wsSnap.data().registeredCount || 0 : 0;
 
-    tx.update(regRef, { status: 'cancelled' });
+    // A registration that recorded a price is marked as a demo refund; no money moves.
+    tx.update(
+      regRef,
+      regSnap.data().pricePaid > 0
+        ? { status: 'cancelled', refundStatus: 'refunded-demo' }
+        : { status: 'cancelled' }
+    );
     if (wsSnap.exists()) {
       tx.update(workshopRef, { registeredCount: Math.max(0, currentCount - 1) });
     }

@@ -81,6 +81,26 @@ service cloud.firestore {
         && getAfter(p).data.status == 'cancelled';
     }
 
+    // The registration records the workshop's current price as pricePaid (a missing price or
+    // pricePaid counts as 0). It reads the same workshop document seatTakenWith reads, so it
+    // costs no new lookup.
+    function pricePaidMatches(workshopId) {
+      return request.resource.data.get('pricePaid', 0) == get(workshopPath(workshopId)).data.get('price', 0);
+    }
+
+    // A cancel marks a registration that recorded a price above 0 as 'refunded-demo' (a demo
+    // refund: no money moves); any other cancel adds no refund mark.
+    function refundMarkedOnCancel() {
+      return (
+          resource.data.get('pricePaid', 0) > 0
+          && request.resource.data.get('refundStatus', null) == 'refunded-demo'
+        )
+        || (
+          resource.data.get('pricePaid', 0) <= 0
+          && !('refundStatus' in request.resource.data)
+        );
+    }
+
     // A workshop's price is whole rupees from 0 to 99,999, or absent (free).
     function validPrice(data) {
       return !('price' in data) || (data.price is int && data.price >= 0 && data.price <= 99999);
@@ -205,15 +225,18 @@ service cloud.firestore {
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.participantId == request.auth.uid
         && request.resource.data.status == 'confirmed'
-        && seatTakenWith(request.resource.data.workshopId);
+        && seatTakenWith(request.resource.data.workshopId)
+        && pricePaidMatches(request.resource.data.workshopId)
+        && !('refundStatus' in request.resource.data);
 
       allow update: if isAdmin()
         || (
           isAuthenticated()
           && (resource.data.userId == request.auth.uid || resource.data.participantId == request.auth.uid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'refundStatus'])
           && request.resource.data.status == 'cancelled'
           && seatReleasedWith(resource.data.workshopId)
+          && refundMarkedOnCancel()
         )
         || (
           isAuthenticated()
@@ -223,6 +246,8 @@ service cloud.firestore {
           && request.resource.data.participantId == request.auth.uid
           && request.resource.data.status == 'confirmed'
           && seatTakenWith(request.resource.data.workshopId)
+          && pricePaidMatches(request.resource.data.workshopId)
+          && !('refundStatus' in request.resource.data)
         );
 
       allow delete: if isAdmin();
@@ -295,6 +320,33 @@ service cloud.firestore {
         && request.resource.data.likedBy == [];
       allow update: if isAuthenticated() && onlyOwnLikeToggled();
       allow delete: if isAdmin() || resource.data.userId == request.auth.uid;
+    }
+
+    // 8. Demo orders (no real payment). The owner creates one as 'processing' and completes it
+    // once with each workshop's outcome; nobody deletes one.
+    match /orders/{orderId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isAuthenticated()
+        && request.resource.data.keys().hasOnly(['userId', 'items', 'total', 'method', 'isDemo', 'status', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'processing'
+        && request.resource.data.isDemo == true
+        && request.resource.data.method in ['upi', 'card', 'free']
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.total is int
+        && request.resource.data.total >= 0
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isAuthenticated()
+        && resource.data.userId == request.auth.uid
+        && resource.data.status == 'processing'
+        && request.resource.data.status == 'completed'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'outcomes', 'amountPaid', 'completedAt'])
+        && request.resource.data.outcomes is map
+        && request.resource.data.amountPaid is int
+        && request.resource.data.amountPaid >= 0;
     }
   }
 }
