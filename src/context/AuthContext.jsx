@@ -132,7 +132,7 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const registerAccount = useCallback(async ({ fullName, email, password, role = 'PARTICIPANT' }) => {
+  const registerAccount = useCallback(async ({ fullName, email, password }) => {
     if (!isFirebaseConfigured || !auth) {
       return {
         ok: false,
@@ -142,26 +142,26 @@ export function AuthProvider({ children }) {
     let stage = 'firebase_auth';
     try {
       isRegisteringRef.current = true;
-      const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password
+      );
+      const user = userCredential.user;
 
       stage = 'update_profile';
-      await updateFirebaseAuthProfile(cred.user, { displayName: fullName.trim() });
+      await updateFirebaseAuthProfile(user, { displayName: fullName.trim() });
 
       stage = 'refresh_token';
-      await cred.user.getIdToken(true);
+      await user.getIdToken(true);
 
       stage = 'firestore_create_profile';
-      const profile = await createUserProfile({
-        uid: cred.user.uid,
-        name: fullName.trim(),
-        email: email.trim(),
-        role,
-      });
+      const profile = await createUserProfile(user, fullName);
 
       const merged = {
         ...profile,
-        uid: cred.user.uid,
-        id: cred.user.uid,
+        uid: user.uid,
+        id: user.uid,
         fullName: profile.name,
         role: normalizeRole(profile.role),
         rawRole: profile.role,

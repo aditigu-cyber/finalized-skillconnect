@@ -34,26 +34,42 @@ service cloud.firestore {
       return exists(regPath) && get(regPath).data.status != 'cancelled';
     }
 
+    function hasConfirmedRegistration(workshopId, participantId) {
+      let regPath = /databases/$(database)/documents/registrations/$(workshopId + '_' + participantId);
+      return exists(regPath) && get(regPath).data.status == 'confirmed';
+    }
+
     // 1. Users collection
     match /users/{userId} {
-      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Users can read their own profile.
+      // Admins can read all profiles.
+      allow read: if isAuthenticated()
+        && (
+          request.auth.uid == userId
+          || isAdmin()
+        );
 
+      // Public registration: PARTICIPANT only.
       allow create: if isAuthenticated()
         && request.auth.uid == userId
-        && request.resource.data.uid == userId
-        && request.resource.data.role in [
-          'PARTICIPANT', 'CONDUCTOR', 'ADMIN',
-          'participant', 'conductor', 'admin'
-        ];
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.role == 'PARTICIPANT'
+        && request.resource.data.name is string
+        && request.resource.data.email is string
+        && request.resource.data.createdAt == request.time;
 
-      allow update: if isAuthenticated() && (
-        (
-          request.auth.uid == userId
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'uid', 'createdAt'])
-        )
-        || isAdmin()
-      );
+      // Users can edit their own profile, but cannot change their role.
+      // Admins can manage profiles and roles.
+      allow update: if isAuthenticated()
+        && (
+          (
+            request.auth.uid == userId
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'uid', 'createdAt'])
+          )
+          || isAdmin()
+        );
 
+      // Only admins can delete user profiles.
       allow delete: if isAdmin();
     }
 
@@ -67,28 +83,54 @@ service cloud.firestore {
 
       allow create, delete: if isAdmin();
 
+      // Admin: full update
+      // Assigned Conductor: explicit allowlist of permitted session info fields only
+      // Participant: atomic +/-1 registeredCount ONLY when paired with a matching registration transaction
       allow update: if isAdmin()
         || (
           isConductor()
           && resource.data.conductorId == request.auth.uid
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
-            'conductorId',
-            'conductorName',
-            'createdBy',
-            'createdAt',
-            'isDemo',
-            'registeredCount'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'title',
+            'description',
+            'category',
+            'coverImage',
+            'date',
+            'displayDate',
+            'startTime',
+            'endTime',
+            'time',
+            'city',
+            'location',
+            'venue',
+            'learningMode',
+            'learningOutcomes',
+            'skillsCovered',
+            'registrationDeadline',
+            'communityName'
           ])
         )
         || (
           isAuthenticated()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['registeredCount'])
-          && (
-            request.resource.data.registeredCount == resource.data.get('registeredCount', 0) + 1
-            || request.resource.data.registeredCount == resource.data.get('registeredCount', 0) - 1
-          )
           && request.resource.data.registeredCount >= 0
           && request.resource.data.registeredCount <= resource.data.capacity
+          && (
+            (
+              request.resource.data.registeredCount == resource.data.get('registeredCount', 0) + 1
+              && (
+                !exists(/databases/$(database)/documents/registrations/$(workshopId + '_' + request.auth.uid))
+                || get(/databases/$(database)/documents/registrations/$(workshopId + '_' + request.auth.uid)).data.status == 'cancelled'
+              )
+              && getAfter(/databases/$(database)/documents/registrations/$(workshopId + '_' + request.auth.uid)).data.status == 'confirmed'
+            )
+            || (
+              request.resource.data.registeredCount == resource.data.get('registeredCount', 0) - 1
+              && exists(/databases/$(database)/documents/registrations/$(workshopId + '_' + request.auth.uid))
+              && get(/databases/$(database)/documents/registrations/$(workshopId + '_' + request.auth.uid)).data.status == 'confirmed'
+              && getAfter(/databases/$(database)/documents/registrations/$(workshopId + '_' + request.auth.uid)).data.status == 'cancelled'
+            )
+          )
         );
     }
 
@@ -105,14 +147,22 @@ service cloud.firestore {
         && regId == (request.resource.data.workshopId + '_' + request.auth.uid)
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.participantId == request.auth.uid
-        && request.resource.data.status == 'confirmed';
+        && request.resource.data.status == 'confirmed'
+        && exists(/databases/$(database)/documents/workshops/$(request.resource.data.workshopId))
+        && get(/databases/$(database)/documents/workshops/$(request.resource.data.workshopId)).data.published == true
+        && get(/databases/$(database)/documents/workshops/$(request.resource.data.workshopId)).data.status != 'completed'
+        && getAfter(/databases/$(database)/documents/workshops/$(request.resource.data.workshopId)).data.registeredCount
+          == get(/databases/$(database)/documents/workshops/$(request.resource.data.workshopId)).data.get('registeredCount', 0) + 1;
 
       allow update: if isAdmin()
         || (
           isAuthenticated()
           && (resource.data.userId == request.auth.uid || resource.data.participantId == request.auth.uid)
+          && resource.data.status == 'confirmed'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
           && request.resource.data.status == 'cancelled'
+          && getAfter(/databases/$(database)/documents/workshops/$(resource.data.workshopId)).data.registeredCount
+            == get(/databases/$(database)/documents/workshops/$(resource.data.workshopId)).data.get('registeredCount', 0) - 1
         )
         || (
           isAuthenticated()
@@ -121,6 +171,8 @@ service cloud.firestore {
           && request.resource.data.userId == request.auth.uid
           && request.resource.data.participantId == request.auth.uid
           && request.resource.data.status == 'confirmed'
+          && getAfter(/databases/$(database)/documents/workshops/$(request.resource.data.workshopId)).data.registeredCount
+            == get(/databases/$(database)/documents/workshops/$(request.resource.data.workshopId)).data.get('registeredCount', 0) + 1
         );
 
       allow delete: if isAdmin();
@@ -135,12 +187,33 @@ service cloud.firestore {
         || isAssignedConductor(resource.data.workshopId)
       );
 
-      allow create: if isAdmin() || isAssignedConductor(request.resource.data.workshopId);
+      allow create: if isAdmin()
+        || (
+          isAssignedConductor(request.resource.data.workshopId)
+          && attId == (request.resource.data.workshopId + '_' + request.resource.data.participantId)
+          && request.resource.data.userId == request.resource.data.participantId
+          && hasConfirmedRegistration(request.resource.data.workshopId, request.resource.data.participantId)
+          && request.resource.data.markedBy == request.auth.uid
+          && request.resource.data.attendanceStatus in ['present', 'absent', 'unmarked']
+          && request.resource.data.status == request.resource.data.attendanceStatus
+        );
 
-      allow update: if isAdmin() || (
-        isAssignedConductor(resource.data.workshopId)
-        && request.resource.data.workshopId == resource.data.workshopId
-      );
+      allow update: if isAdmin()
+        || (
+          isAssignedConductor(resource.data.workshopId)
+          && request.resource.data.workshopId == resource.data.workshopId
+          && request.resource.data.participantId == resource.data.participantId
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'attendanceStatus',
+            'status',
+            'markedAt',
+            'markedBy'
+          ])
+          && request.resource.data.markedBy == request.auth.uid
+          && request.resource.data.attendanceStatus in ['present', 'absent', 'unmarked']
+          && request.resource.data.status == request.resource.data.attendanceStatus
+        );
 
       allow delete: if isAdmin();
     }
@@ -175,9 +248,42 @@ service cloud.firestore {
     // 7. Workshop Photos / Community Moments
     match /workshopPhotos/{photoId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-      allow update: if isAuthenticated();
-      allow delete: if isAdmin() || resource.data.userId == request.auth.uid;
+
+      allow create: if isAuthenticated()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.likedBy == [];
+
+      allow update: if isAdmin()
+        || (
+          isAuthenticated()
+          && resource.data.userId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'caption',
+            'imageUrl'
+          ])
+        )
+        || (
+          isAuthenticated()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy'])
+          && request.resource.data.likedBy is list
+          && (
+            (
+              !(request.auth.uid in resource.data.get('likedBy', []))
+              && request.auth.uid in request.resource.data.likedBy
+              && request.resource.data.likedBy.size() == resource.data.get('likedBy', []).size() + 1
+              && request.resource.data.likedBy.toSet().difference(resource.data.get('likedBy', []).toSet()).hasOnly([request.auth.uid])
+            )
+            || (
+              request.auth.uid in resource.data.get('likedBy', [])
+              && !(request.auth.uid in request.resource.data.likedBy)
+              && request.resource.data.likedBy.size() == resource.data.get('likedBy', []).size() - 1
+              && resource.data.get('likedBy', []).toSet().difference(request.resource.data.likedBy.toSet()).hasOnly([request.auth.uid])
+            )
+          )
+        );
+
+      allow delete: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
     }
   }
 }
+

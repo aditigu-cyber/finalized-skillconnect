@@ -236,10 +236,14 @@ export function AppProvider({ children }) {
         if (currentUser.role === 'conductor') {
           delete safeUpdates.conductorId;
           delete safeUpdates.conductorName;
+          delete safeUpdates.organizerId;
           delete safeUpdates.createdBy;
           delete safeUpdates.createdAt;
           delete safeUpdates.isDemo;
           delete safeUpdates.registeredCount;
+          delete safeUpdates.capacity;
+          delete safeUpdates.published;
+          delete safeUpdates.status;
         }
         await updateWorkshopDoc(workshopId, safeUpdates);
         return { ok: true };

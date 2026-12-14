@@ -12,7 +12,6 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [role, setRole] = useState('PARTICIPANT');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -33,21 +32,15 @@ export default function RegisterPage() {
     }
 
     setSubmitting(true);
-    const res = await registerAccount({ fullName, email, password, role });
+    const res = await registerAccount({ fullName, email, password });
     setSubmitting(false);
 
     if (!res.ok) {
       setError(res.error);
       return;
     }
-    showToast('Account created! Welcome to SkillConnect.', 'success');
-    if (res.user.role === 'admin') {
-      navigate('/admin');
-    } else if (res.user.role === 'conductor') {
-      navigate('/conductor');
-    } else {
-      navigate('/onboarding/interests');
-    }
+    showToast('Account created! Let’s personalize your experience.', 'success');
+    navigate('/onboarding/interests');
   };
 
   return (
@@ -142,33 +135,6 @@ export default function RegisterPage() {
                   placeholder="Re-enter"
                   className="w-full rounded-xl bg-surface-container-low border border-outline-variant px-4 py-3 font-body text-body-md focus:border-primary focus:ring-2 focus:ring-lavender/40 focus:outline-none"
                 />
-              </div>
-            </div>
-
-            <div>
-              <label className="block font-label text-label-lg text-on-surface mb-1.5">
-                Register As
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'PARTICIPANT', label: 'Participant', icon: 'person' },
-                  { id: 'CONDUCTOR', label: 'Conductor', icon: 'assignment_ind' },
-                  { id: 'ADMIN', label: 'Admin', icon: 'admin_panel_settings' },
-                ].map((r) => (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => setRole(r.id)}
-                    className={`rounded-xl py-2.5 px-2 border font-label text-label-sm flex flex-col items-center gap-1 transition-colors ${
-                      role === r.id
-                        ? 'bg-soft-lilac border-primary text-primary'
-                        : 'bg-surface-container-low border-outline-variant text-on-surface-muted'
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-title-md">{r.icon}</span>
-                    {r.label}
-                  </button>
-                ))}
               </div>
             </div>
 
