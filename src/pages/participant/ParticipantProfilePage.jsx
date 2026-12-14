@@ -79,16 +79,16 @@ export default function ParticipantProfilePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-xl bg-surface-container-low px-4 py-3 border border-outline-variant">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+            <div className="rounded-xl bg-surface-container-low px-1 sm:px-4 py-3 border border-outline-variant">
               <p className="font-display text-title-lg text-on-surface">{myRegs.length}</p>
               <p className="font-label text-label-sm text-on-surface-muted">Registered</p>
             </div>
-            <div className="rounded-xl bg-surface-container-low px-4 py-3 border border-outline-variant">
+            <div className="rounded-xl bg-surface-container-low px-1 sm:px-4 py-3 border border-outline-variant">
               <p className="font-display text-title-lg text-on-surface">{completedCount}</p>
               <p className="font-label text-label-sm text-on-surface-muted">Completed</p>
             </div>
-            <div className="rounded-xl bg-surface-container-low px-4 py-3 border border-outline-variant">
+            <div className="rounded-xl bg-surface-container-low px-1 sm:px-4 py-3 border border-outline-variant">
               <p className="font-display text-title-lg text-on-surface">{myRegs.length}</p>
               <p className="font-label text-label-sm text-on-surface-muted">Communities</p>
             </div>

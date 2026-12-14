@@ -5,6 +5,7 @@ import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { compressImageToDataUrl } from '../../services/photoService';
+import Icon from '../../components/common/Icon';
 
 export default function WorkshopGalleryPage() {
   const { currentUser } = useAuth();
@@ -121,7 +122,7 @@ export default function WorkshopGalleryPage() {
                 className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-on-surface/75 text-surface flex items-center justify-center"
                 aria-label="Clear photo"
               >
-                <span className="material-symbols-outlined text-body-md">close</span>
+                <Icon name="close" className="text-body-md" />
               </button>
             </div>
           )}
@@ -151,7 +152,7 @@ export default function WorkshopGalleryPage() {
         {/* Gallery Grid */}
         {workshopPhotos.length === 0 ? (
           <div className="rounded-2xl bg-surface border border-outline-variant p-12 text-center space-y-2">
-            <span className="material-symbols-outlined text-display-lg text-primary">photo_library</span>
+            <Icon name="photo_library" weight="duotone" className="text-display-lg text-primary" />
             <h2 className="font-headline text-title-lg text-on-surface">No workshop photos yet</h2>
             <p className="font-body text-body-md text-on-surface-muted">
               Be the first to share a photo from a SkillConnect session!
@@ -199,11 +200,13 @@ export default function WorkshopGalleryPage() {
                         <button
                           type="button"
                           onClick={() => toggleLikePhoto(photo.id, liked)}
+                          aria-label={`Like photo, ${likes.length} ${likes.length === 1 ? 'like' : 'likes'}`}
+                          aria-pressed={liked}
                           className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
                             liked ? 'bg-pastel-pink text-on-pastel-pink' : 'bg-surface-container-low text-on-surface-muted'
                           }`}
                         >
-                          <span className="material-symbols-outlined text-body-md">favorite</span>
+                          <Icon name="favorite" weight={liked ? 'fill' : 'regular'} className="text-body-md" />
                           {likes.length}
                         </button>
                         {canDelete && (
@@ -213,7 +216,7 @@ export default function WorkshopGalleryPage() {
                             className="p-1 text-error hover:bg-error/10 rounded-full"
                             aria-label="Delete photo"
                           >
-                            <span className="material-symbols-outlined text-body-md">delete</span>
+                            <Icon name="delete" className="text-body-md" />
                           </button>
                         )}
                       </div>

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
+import Icon from '../components/common/Icon';
 
 const ToastContext = createContext(null);
 
@@ -43,9 +44,7 @@ export function ToastProvider({ children }) {
               key={toast.id}
               className={`${palette} pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg transition-all duration-surface-enter`}
             >
-              <span className="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">
-                {icon}
-              </span>
+              <Icon name={icon} className="text-title-lg shrink-0" aria-hidden="true" />
               <span className="text-body-md font-semibold flex-1">{toast.message}</span>
               <button
                 type="button"
@@ -53,7 +52,7 @@ export function ToastProvider({ children }) {
                 className="opacity-80 hover:opacity-100 p-1 rounded-full"
                 aria-label="Dismiss notification"
               >
-                <span className="material-symbols-outlined text-body-md">close</span>
+                <Icon name="close" className="text-body-md" />
               </button>
             </div>
           );

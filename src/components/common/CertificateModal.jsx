@@ -1,4 +1,6 @@
 import React from 'react';
+import BrandMark from './BrandMark';
+import Icon from './Icon';
 
 export default function CertificateModal({ open, participantName, workshop, passId, onClose }) {
   if (!open || !workshop) return null;
@@ -12,10 +14,8 @@ export default function CertificateModal({ open, participantName, workshop, pass
       <div className="w-full max-w-2xl rounded-2xl bg-surface border border-outline-variant shadow-2xl overflow-hidden">
         {/* Certificate Body */}
         <div className="p-8 sm:p-10 bg-gradient-to-br from-soft-lilac via-surface to-warm-cream border-b border-outline-variant text-center space-y-6 relative">
-          <div className="flex items-center justify-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center">
-              <span className="material-symbols-outlined text-title-lg">workspace_premium</span>
-            </div>
+          <div className="flex items-center justify-center gap-2">
+            <BrandMark className="w-10 h-10 shrink-0 text-primary" />
             <span className="font-headline text-title-lg text-on-surface">SkillConnect</span>
           </div>
 
@@ -58,7 +58,7 @@ export default function CertificateModal({ open, participantName, workshop, pass
             onClick={() => window.print()}
             className="rounded-full bg-soft-lilac text-primary px-5 py-2.5 font-label text-label-lg hover:bg-surface-container-high inline-flex items-center gap-2"
           >
-            <span className="material-symbols-outlined text-title-md">print</span>
+            <Icon name="print" className="text-title-md" />
             Print / Save PDF
           </button>
           <button

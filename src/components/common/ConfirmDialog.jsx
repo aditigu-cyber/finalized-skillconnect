@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from './Icon';
 
 export default function ConfirmDialog({
   open,
@@ -26,9 +27,7 @@ export default function ConfirmDialog({
               destructive ? 'bg-error/10 text-error' : 'bg-soft-lilac text-primary'
             }`}
           >
-            <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-              {destructive ? 'warning' : 'help'}
-            </span>
+            <Icon name={destructive ? 'warning' : 'help'} className="text-title-lg" aria-hidden="true" />
           </div>
           <div className="flex-1">
             <h3 id="confirm-dialog-title" className="font-headline text-title-lg text-on-surface">
@@ -41,14 +40,14 @@ export default function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-full border border-outline-variant bg-surface px-5 py-2.5 font-label text-label-lg text-on-surface hover:bg-surface-container-low transition-colors duration-state-change"
+            className="rounded-full border border-outline-variant bg-surface px-5 py-2.5 min-h-11 font-label text-label-lg text-on-surface hover:bg-surface-container-low transition-colors duration-state-change"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`rounded-full px-5 py-2.5 font-label text-label-lg transition-colors duration-state-change ${
+            className={`rounded-full px-5 py-2.5 min-h-11 font-label text-label-lg transition-colors duration-state-change ${
               destructive
                 ? 'bg-error text-on-error hover:bg-error/90'
                 : 'bg-primary text-on-primary hover:bg-primary/90'

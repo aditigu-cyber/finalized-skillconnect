@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AppShell from '../../components/navigation/AppShell';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
@@ -6,6 +6,11 @@ import CertificateModal from '../../components/common/CertificateModal';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
+import OrderLine from '../../components/orders/OrderLine';
+import OrdersList from '../../components/orders/OrdersList';
+import { subscribeUserOrders } from '../../services/orderService';
+import { formatPrice } from '../../utils/pricing';
 
 export default function MyRegistrationsPage() {
   const { currentUser } = useAuth();
@@ -16,6 +21,21 @@ export default function MyRegistrationsPage() {
   const [cancelTarget, setCancelTarget] = useState(null);
   const [certTarget, setCertTarget] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
+
+  useEffect(() => {
+    if (!currentUser?.uid) return undefined;
+    setOrdersLoading(true);
+    return subscribeUserOrders(
+      currentUser.uid,
+      (list) => {
+        setOrders(list);
+        setOrdersLoading(false);
+      },
+      () => setOrdersLoading(false)
+    );
+  }, [currentUser?.uid]);
 
   const myRegs = registrations.filter((r) => r.participantId === currentUser?.uid);
 
@@ -56,7 +76,7 @@ export default function MyRegistrationsPage() {
           </div>
           <Link
             to="/discover"
-            className="rounded-full bg-primary text-on-primary px-5 py-2.5 font-label text-label-lg self-start"
+            className="rounded-full bg-primary text-on-primary px-5 py-2.5 min-h-11 inline-flex items-center font-label text-label-lg self-start"
           >
             + Find Workshops
           </Link>
@@ -67,12 +87,13 @@ export default function MyRegistrationsPage() {
             { id: 'upcoming', label: 'Upcoming', count: upcoming.length },
             { id: 'completed', label: 'Completed', count: completed.length },
             { id: 'cancelled', label: 'Cancelled', count: cancelled.length },
+            { id: 'orders', label: 'Orders', count: orders.length },
           ].map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`rounded-full px-4 py-2 font-label text-label-lg inline-flex items-center gap-2 transition-colors ${
+              className={`rounded-full px-4 py-2 min-h-11 font-label text-label-lg inline-flex items-center gap-2 transition-colors ${
                 tab === t.id
                   ? 'bg-primary text-on-primary'
                   : 'bg-surface border border-outline-variant text-on-surface-muted hover:text-on-surface'
@@ -90,13 +111,15 @@ export default function MyRegistrationsPage() {
           ))}
         </div>
 
-        {loadingData ? (
+        {tab === 'orders' ? (
+          <OrdersList orders={orders} loading={ordersLoading} />
+        ) : loadingData ? (
           <div className="rounded-2xl bg-surface border border-outline-variant p-10 text-center font-body text-body-md text-on-surface-muted">
             Loading your registrations...
           </div>
         ) : activeList.length === 0 ? (
           <div className="rounded-2xl bg-surface border border-outline-variant p-12 text-center space-y-3">
-            <span className="material-symbols-outlined text-display-lg text-primary">confirmation_number</span>
+            <Icon name="confirmation_number" weight="duotone" className="text-display-lg text-primary" />
             <h2 className="font-headline text-title-lg text-on-surface">No {tab} registrations</h2>
             <p className="font-body text-body-md text-on-surface-muted">
               {tab === 'upcoming'
@@ -113,13 +136,13 @@ export default function MyRegistrationsPage() {
               return (
                 <div
                   key={reg.docId || reg.id}
-                  className="rounded-2xl bg-surface border border-outline-variant p-5 flex flex-col md:flex-row md:items-center justify-between gap-5"
+                  className="rounded-2xl bg-surface border border-outline-variant p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-5"
                 >
                   <div className="flex items-start gap-4 min-w-0">
                     <img
                       src={ws.coverImage}
                       alt={ws.title}
-                      className="w-24 h-24 rounded-xl object-cover shrink-0 bg-soft-lilac"
+                      className="w-16 h-16 sm:w-24 sm:h-24 rounded-xl object-cover shrink-0 bg-soft-lilac"
                     />
                     <div className="space-y-1.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -141,13 +164,18 @@ export default function MyRegistrationsPage() {
                             ? 'Completed'
                             : 'Confirmed'}
                         </span>
+                        {reg.status === 'cancelled' && reg.refundStatus === 'refunded-demo' && (
+                          <span className="rounded-full px-2.5 py-0.5 font-label text-label-sm bg-soft-blue text-on-soft-blue">
+                            Refunded (demo)
+                          </span>
+                        )}
                         {(reg.attendance === 'present' || ws.status === 'completed' || reg.status === 'completed') && (
                       <button
                         type="button"
                         onClick={() => setCertTarget({ workshop: ws, passId: reg.id })}
-                        className="rounded-full bg-mint-green text-on-mint-green px-4 py-2 font-label text-label-lg hover:opacity-90 inline-flex items-center gap-1.5"
+                        className="rounded-full bg-mint-green text-on-mint-green px-4 py-2 min-h-11 font-label text-label-lg hover:opacity-90 inline-flex items-center justify-center gap-1.5"
                       >
-                        <span className="material-symbols-outlined text-title-md">workspace_premium</span>
+                        <Icon name="workspace_premium" className="text-title-md" />
                         View Certificate
                       </button>
                     )}
@@ -169,20 +197,21 @@ export default function MyRegistrationsPage() {
 
                       <Link
                         to={`/workshops/${ws.id}`}
-                        className="font-headline text-title-lg text-on-surface hover:text-primary block"
+                        className="font-headline text-title-lg text-on-surface hover:text-primary block break-words"
                       >
                         {ws.title}
                       </Link>
                       <p className="font-body text-body-md text-on-surface-muted">
                         {ws.displayDate || ws.date} · {ws.startTime} – {ws.endTime} · {ws.venue}, {ws.city}
                       </p>
+                      <OrderLine reg={reg} />
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                     <Link
                       to={`/workshops/${ws.id}`}
-                      className="rounded-full border border-outline-variant bg-surface px-4 py-2 font-label text-label-lg text-on-surface hover:bg-surface-container-low"
+                      className="rounded-full border border-outline-variant bg-surface px-4 py-2 min-h-11 font-label text-label-lg text-on-surface hover:bg-surface-container-low inline-flex items-center justify-center"
                     >
                       View Details
                     </Link>
@@ -191,9 +220,9 @@ export default function MyRegistrationsPage() {
                       <button
                         type="button"
                         onClick={() => setCertTarget({ workshop: ws, passId: reg.id })}
-                        className="rounded-full bg-mint-green text-on-mint-green px-4 py-2 font-label text-label-lg hover:opacity-90 inline-flex items-center gap-1.5"
+                        className="rounded-full bg-mint-green text-on-mint-green px-4 py-2 min-h-11 font-label text-label-lg hover:opacity-90 inline-flex items-center justify-center gap-1.5"
                       >
-                        <span className="material-symbols-outlined text-title-md">workspace_premium</span>
+                        <Icon name="workspace_premium" className="text-title-md" />
                         View Certificate
                       </button>
                     )}
@@ -201,9 +230,9 @@ export default function MyRegistrationsPage() {
                     {reg.status !== 'cancelled' && (
                       <Link
                         to={`/communities/${ws.id}`}
-                        className="rounded-full bg-soft-lilac text-primary px-4 py-2 font-label text-label-lg hover:bg-surface-container-high inline-flex items-center gap-1.5"
+                        className="rounded-full bg-soft-lilac text-primary px-4 py-2 min-h-11 font-label text-label-lg hover:bg-surface-container-high inline-flex items-center justify-center gap-1.5"
                       >
-                        <span className="material-symbols-outlined text-title-md">forum</span>
+                        <Icon name="forum" className="text-title-md" />
                         Open Community
                       </Link>
                     )}
@@ -217,9 +246,10 @@ export default function MyRegistrationsPage() {
                             docId: reg.docId,
                             workshopId: reg.workshopId,
                             title: ws.title,
+                            pricePaid: Number(reg.pricePaid) || 0,
                           })
                         }
-                        className="rounded-full border border-error/30 text-error px-4 py-2 font-label text-label-lg hover:bg-error/5"
+                        className="rounded-full border border-error/30 text-error px-4 py-2 min-h-11 font-label text-label-lg hover:bg-error/5"
                       >
                         Cancel
                       </button>
@@ -235,7 +265,11 @@ export default function MyRegistrationsPage() {
       <ConfirmDialog
         open={Boolean(cancelTarget)}
         title="Cancel registration?"
-        message={`Are you sure you want to cancel your pass for "${cancelTarget?.title}"? Your seat will be released and community access removed.`}
+        message={`Are you sure you want to cancel your pass for "${cancelTarget?.title}"? Your seat will be released and community access removed.${
+          cancelTarget?.pricePaid > 0
+            ? ` Your ${formatPrice(cancelTarget.pricePaid)} will be marked Refunded (demo). No real money moves.`
+            : ''
+        }`}
         confirmLabel={busy ? 'Cancelling...' : 'Cancel Registration'}
         destructive
         onConfirm={handleConfirmCancel}

@@ -1,11 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import AppShell from '../../components/navigation/AppShell';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { AnimatedProgressBar, PageTransition } from '../../components/common/MotionPrimitives';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
+import { formatPrice, priceOf } from '../../utils/pricing';
+import { localToday } from '../../utils/dates';
+import { BLOCKER_TEXT, registrationBlocker } from '../../utils/eligibility';
+import Icon from '../../components/common/Icon';
+import OrderLine from '../../components/orders/OrderLine';
+
+const focusRing =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 export default function WorkshopDetailsPage() {
   const { id } = useParams();
@@ -15,14 +24,16 @@ export default function WorkshopDetailsPage() {
     workshops,
     registrations,
     loadingData,
-    registerForWorkshop,
     cancelRegistration,
     trackWorkshopView,
   } = useApp();
   const { showToast } = useToast();
+  const cart = useCart();
 
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Set by Add to cart, so the "In cart" link that replaces the button takes over its focus.
+  const focusCartLink = useRef(false);
 
   const workshop = workshops.find((w) => w.id === id);
 
@@ -47,7 +58,10 @@ export default function WorkshopDetailsPage() {
       <AppShell>
         <div className="rounded-2xl bg-surface border border-outline-variant p-12 text-center space-y-4">
           <h1 className="font-headline text-headline-md text-on-surface">Workshop not found</h1>
-          <Link to="/discover" className="inline-block rounded-full bg-primary text-on-primary px-6 py-2.5 font-label text-label-lg">
+          <Link
+            to="/discover"
+            className={`inline-flex items-center justify-center min-h-11 rounded-full bg-primary text-on-primary px-6 py-2.5 font-label text-label-lg ${focusRing}`}
+          >
             Back to Workshops
           </Link>
         </div>
@@ -55,6 +69,7 @@ export default function WorkshopDetailsPage() {
     );
   }
 
+  const price = priceOf(workshop);
   const seatsLeft = Math.max(0, workshop.capacity - (workshop.registeredCount || 0));
   const fillPercent = Math.min(
     100,
@@ -70,15 +85,17 @@ export default function WorkshopDetailsPage() {
       )
     : null;
 
-  const handleRegister = async () => {
-    setBusy(true);
-    const res = await registerForWorkshop(workshop.id);
-    setBusy(false);
-    if (!res.ok) {
-      showToast(res.error, 'error');
-      return;
-    }
-    showToast(`Registered! Pass ${res.registration.id} issued & community unlocked.`, 'success');
+  // Only a participant without an active registration gets a cart action (conductors and admins get
+  // none); a blocker replaces it with a disabled button that says why.
+  const blocker =
+    cart.enabled && !userReg
+      ? registrationBlocker(workshop, { today: localToday(), userReg: null })
+      : null;
+
+  const handleAddToCart = () => {
+    focusCartLink.current = true;
+    cart.addToCart(workshop);
+    showToast('Added to your cart.', 'success');
   };
 
   const handleCancelConfirmed = async () => {
@@ -99,15 +116,17 @@ export default function WorkshopDetailsPage() {
       <PageTransition className="space-y-6">
         <Link
           to="/discover"
-          className="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline"
+          className={`inline-flex items-center gap-1.5 min-h-11 rounded-lg font-label text-label-lg text-primary hover:underline ${focusRing}`}
         >
-          <span className="material-symbols-outlined text-title-md">arrow_back</span>
+          <Icon name="arrow_back" className="text-title-md" />
           Back to Workshops
         </Link>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* From 1024 px the register panel gets a fixed 19rem column (its one-third share at 1280 px),
+            so it is not squeezed to ~220 px beside the sidebar; thirds again from 1280 px. */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-3 gap-6">
           {/* Left Main Content */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="min-w-0 xl:col-span-2 space-y-6">
             <div className="rounded-2xl bg-surface border border-outline-variant overflow-hidden">
               <div className="relative h-64 sm:h-80 w-full bg-soft-lilac">
                 <img
@@ -127,10 +146,11 @@ export default function WorkshopDetailsPage() {
 
               <div className="p-6 sm:p-8 space-y-6">
                 <div>
-                  <h1 className="font-display text-display-lg-mobile sm:text-headline-lg text-on-surface">
+                  <h1 className="font-headline text-headline-lg text-on-surface text-balance break-words">
                     {workshop.title}
                   </h1>
-                  <p className="mt-3 font-body text-body-lg text-on-surface-muted leading-relaxed">
+                  {/* Measure capped so a line holds at most ~70 characters. */}
+                  <p className="mt-3 max-w-[60ch] font-body text-body-lg text-on-surface-muted leading-relaxed">
                     {workshop.description}
                   </p>
                 </div>
@@ -142,7 +162,7 @@ export default function WorkshopDetailsPage() {
                       {workshop.skillsCovered.map((skill) => (
                         <span
                           key={skill}
-                          className="rounded-full bg-soft-lilac text-primary px-4 py-1.5 font-label text-label-lg"
+                          className="max-w-full break-words rounded-full bg-soft-lilac text-primary px-4 py-1.5 font-label text-label-lg"
                         >
                           {skill}
                         </span>
@@ -157,9 +177,7 @@ export default function WorkshopDetailsPage() {
                     <ul className="space-y-2.5">
                       {workshop.learningOutcomes.map((outcome, idx) => (
                         <li key={idx} className="flex items-start gap-2.5 font-body text-body-md text-on-surface">
-                          <span className="material-symbols-outlined text-success text-title-md shrink-0 mt-0.5">
-                            check_circle
-                          </span>
+                          <Icon name="check_circle" className="text-success text-title-md shrink-0 mt-0.5" />
                           <span>{outcome}</span>
                         </li>
                       ))}
@@ -171,9 +189,9 @@ export default function WorkshopDetailsPage() {
                   <img
                     src={workshop.organizerAvatar || '/assets/stitch/avatar_default.png'}
                     alt={workshop.organizerName}
-                    className="w-14 h-14 rounded-full object-cover border border-outline-variant"
+                    className="w-14 h-14 rounded-full object-cover border border-outline-variant shrink-0"
                   />
-                  <div>
+                  <div className="min-w-0 break-words">
                     <p className="font-label text-label-sm text-on-surface-muted">Hosted by</p>
                     <h3 className="font-headline text-title-lg text-on-surface">{workshop.organizerName}</h3>
                     <p className="font-body text-body-md text-on-surface-muted">{workshop.organizerRole}</p>
@@ -183,15 +201,93 @@ export default function WorkshopDetailsPage() {
             </div>
           </div>
 
-          {/* Right Registration & Community Sidebar */}
-          <div className="space-y-5">
-            <div className="rounded-2xl bg-surface border border-outline-variant p-6 space-y-5 sticky top-24">
+          {/* Right Registration & Community Sidebar: sticky below the top bar from 1024 px. Price and
+              the register (or cancel) action come first: on a short laptop screen the stuck panel is
+              taller than the space below the top bar, and only its foot may sit below the fold. */}
+          <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+            <div className="rounded-2xl bg-surface border border-outline-variant p-6 space-y-5">
+              <div>
+                <p className={`font-headline text-headline-md ${price === 0 ? 'text-success' : 'text-on-surface'}`}>
+                  {formatPrice(price)}
+                </p>
+                {price > 0 && (
+                  <p className="mt-1 font-body text-label-sm text-on-surface-muted">
+                    Demo price: no real money is charged.
+                  </p>
+                )}
+              </div>
+
+              {userReg ? (
+                <div className="space-y-3">
+                  <div className="rounded-xl bg-mint-green/60 border border-success/20 p-4 space-y-1">
+                    <div className="flex items-center gap-2 text-success font-label text-label-lg">
+                      <Icon name="verified" className="text-title-md" />
+                      Registration Confirmed
+                    </div>
+                    <p className="font-mono text-mono-sm text-on-mint-green break-words">Pass ID: {userReg.id}</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/communities/${workshop.id}`)}
+                    className={`w-full rounded-full bg-primary text-on-primary py-3.5 font-label text-label-lg hover:bg-primary/90 transition-colors duration-state-change flex items-center justify-center gap-2 ${focusRing}`}
+                  >
+                    <Icon name="forum" className="text-title-md" />
+                    Open Workshop Community
+                  </button>
+
+                  {workshop.status === 'upcoming' && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setConfirmCancel(true)}
+                      className={`w-full min-h-11 rounded-full border border-outline-variant bg-surface text-error py-2.5 font-label text-label-lg hover:bg-error/5 disabled:opacity-50 transition-colors duration-state-change ${focusRing}`}
+                    >
+                      Cancel Registration
+                    </button>
+                  )}
+
+                  <OrderLine reg={userReg} />
+                </div>
+              ) : !cart.enabled ? null : blocker ? (
+                <button
+                  type="button"
+                  disabled
+                  className="w-full rounded-full bg-surface-container-high text-on-surface-muted py-3.5 font-label text-label-lg cursor-not-allowed"
+                >
+                  {BLOCKER_TEXT[blocker]}
+                </button>
+              ) : cart.isInCart(workshop.id) ? (
+                <Link
+                  to="/cart"
+                  ref={(el) => {
+                    if (el && focusCartLink.current) {
+                      focusCartLink.current = false;
+                      el.focus();
+                    }
+                  }}
+                  className={`w-full rounded-full bg-soft-lilac text-primary py-3.5 font-label text-label-lg hover:bg-surface-container-high transition-colors duration-state-change flex items-center justify-center gap-2 ${focusRing}`}
+                >
+                  <Icon name="check" className="text-title-md" />
+                  In cart · View cart
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className={`w-full rounded-full bg-primary text-on-primary py-3.5 font-label text-label-lg hover:bg-primary/90 transition-colors duration-state-change flex items-center justify-center gap-2 ${focusRing}`}
+                >
+                  <Icon name="shopping_cart" className="text-title-md" />
+                  Add to cart
+                </button>
+              )}
+
               <div className="space-y-3">
                 <div className="flex items-center gap-3 text-body-md">
                   <span className="w-9 h-9 rounded-lg bg-soft-lilac text-primary flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-title-md">calendar_today</span>
+                    <Icon name="calendar_today" className="text-title-md" />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-label text-label-lg text-on-surface">{workshop.displayDate || workshop.date}</p>
                     <p className="font-body text-label-sm text-on-surface-muted">
                       {workshop.startTime} – {workshop.endTime}
@@ -201,9 +297,9 @@ export default function WorkshopDetailsPage() {
 
                 <div className="flex items-center gap-3 text-body-md">
                   <span className="w-9 h-9 rounded-lg bg-soft-lilac text-primary flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-title-md">location_on</span>
+                    <Icon name="location_on" className="text-title-md" />
                   </span>
-                  <div>
+                  <div className="min-w-0 break-words">
                     <p className="font-label text-label-lg text-on-surface">{workshop.city}</p>
                     <p className="font-body text-label-sm text-on-surface-muted">{workshop.venue}</p>
                   </div>
@@ -211,7 +307,7 @@ export default function WorkshopDetailsPage() {
               </div>
 
               <div className="rounded-xl bg-surface-container-low border border-outline-variant p-4 space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <span className="font-label text-label-sm text-on-surface-muted">Seat Availability</span>
                   <span className="font-mono text-mono-sm text-primary font-semibold">
                     {seatsLeft} of {workshop.capacity} left
@@ -223,61 +319,12 @@ export default function WorkshopDetailsPage() {
                 </p>
               </div>
 
-              {userReg ? (
-                <div className="space-y-3">
-                  <div className="rounded-xl bg-mint-green/60 border border-success/20 p-4 space-y-1">
-                    <div className="flex items-center gap-2 text-success font-label text-label-lg">
-                      <span className="material-symbols-outlined text-title-md">verified</span>
-                      Registration Confirmed
-                    </div>
-                    <p className="font-mono text-mono-sm text-on-mint-green">Pass ID: {userReg.id}</p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/communities/${workshop.id}`)}
-                    className="w-full rounded-full bg-primary text-on-primary py-3.5 font-label text-label-lg hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
-                  >
-                    <span className="material-symbols-outlined text-title-md">forum</span>
-                    Open Workshop Community
-                  </button>
-
-                  {workshop.status === 'upcoming' && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => setConfirmCancel(true)}
-                      className="w-full rounded-full border border-outline-variant bg-surface text-error py-2.5 font-label text-label-lg hover:bg-error/5 disabled:opacity-50 transition-colors"
-                    >
-                      Cancel Registration
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  disabled={busy || seatsLeft === 0 || workshop.status === 'completed'}
-                  onClick={handleRegister}
-                  className="w-full rounded-full bg-primary text-on-primary py-3.5 font-label text-label-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  {busy
-                    ? 'Confirming seat...'
-                    : workshop.status === 'completed'
-                    ? 'Workshop Completed'
-                    : seatsLeft === 0
-                    ? 'Workshop Full'
-                    : 'Register for Workshop'}
-                </button>
-              )}
-
               <div className="rounded-xl bg-soft-lilac/70 border border-outline-variant p-4 space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary text-title-md">
-                    {userReg ? 'lock_open' : 'lock'}
-                  </span>
+                  <Icon name={userReg ? 'lock_open' : 'lock'} className="text-primary text-title-md" />
                   <h3 className="font-headline text-title-md text-on-surface">Private Workshop Community</h3>
                 </div>
-                <p className="font-body text-label-sm text-on-surface-muted">
+                <p className="font-body text-body-md text-on-surface-muted">
                   {userReg
                     ? `You have access to ${workshop.communityName} with ${workshop.registeredCount || 0} peers and ${workshop.organizerName}.`
                     : `Registering unlocks ${workshop.communityName} — connect with ${workshop.registeredCount || 0} participants and get organizer updates.`}
@@ -291,7 +338,11 @@ export default function WorkshopDetailsPage() {
       <ConfirmDialog
         open={confirmCancel}
         title="Cancel registration?"
-        message={`Cancelling your spot for "${workshop.title}" will free up your seat and remove your access to ${workshop.communityName}.`}
+        message={`Cancelling your spot for "${workshop.title}" will free up your seat and remove your access to ${workshop.communityName}.${
+          userReg?.pricePaid > 0
+            ? ` Your ${formatPrice(userReg.pricePaid)} will be marked Refunded (demo). No real money moves.`
+            : ''
+        }`}
         confirmLabel={busy ? 'Cancelling...' : 'Yes, Cancel'}
         destructive
         onConfirm={handleCancelConfirmed}

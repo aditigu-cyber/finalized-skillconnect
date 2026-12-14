@@ -66,7 +66,7 @@ export function AnimatedProgressBar({ percent = 0, className = '' }) {
 
 export function SkeletonCard() {
   return (
-    <div className="rounded-xl bg-surface border border-outline-variant overflow-hidden animate-pulse">
+    <div className="rounded-xl bg-surface border border-outline-variant overflow-hidden motion-safe:animate-pulse">
       <div className="h-44 w-full bg-soft-lilac" />
       <div className="p-5 space-y-3">
         <div className="h-3 w-28 rounded-full bg-surface-container-high" />

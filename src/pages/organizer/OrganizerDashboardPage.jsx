@@ -14,6 +14,7 @@ import WorkshopFormModal from '../../components/forms/WorkshopFormModal';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
 
 export default function OrganizerDashboardPage() {
   const { currentUser } = useAuth();
@@ -120,7 +121,7 @@ export default function OrganizerDashboardPage() {
       <div className="space-y-8">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-soft-lilac px-3 py-1 font-label text-label-sm text-primary mb-2">
-            <span className="material-symbols-outlined text-body-md">assignment_ind</span>
+            <Icon name="assignment_ind" className="text-body-md" />
             Conductor Workspace
           </span>
           <h1 className="font-display text-headline-lg text-on-surface">Conductor Dashboard</h1>
@@ -192,7 +193,7 @@ export default function OrganizerDashboardPage() {
               </div>
             ) : assignedWorkshops.length === 0 ? (
               <div className="rounded-2xl bg-surface border border-outline-variant p-10 text-center space-y-2">
-                <span className="material-symbols-outlined text-display-lg text-primary">event_busy</span>
+                <Icon name="event_busy" weight="duotone" className="text-display-lg text-primary" />
                 <p className="font-headline text-title-lg text-on-surface">
                   No workshops assigned yet
                 </p>

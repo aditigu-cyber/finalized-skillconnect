@@ -21,6 +21,7 @@ import WorkshopFormModal from '../../components/forms/WorkshopFormModal';
 import { AnimatedCounter, PageTransition } from '../../components/common/MotionPrimitives';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../../context/ToastContext';
+import Icon from '../../components/common/Icon';
 
 const CHART_COLORS = ['#7651D5', '#BFA6F6', '#1B6B4A', '#6098F0', '#F08AB8', '#E5A93C'];
 
@@ -152,14 +153,20 @@ export default function AdminDashboardPage() {
     const res = await seedWorkshops();
     setSeeding(false);
     if (res.ok) {
-      if (res.createdCount === 0) {
+      if (res.createdCount === 0 && res.updatedCount === 0) {
         showToast(
           `All ${res.skippedCount} demo workshops already exist in Firestore (no duplicates created).`,
           'info'
         );
-      } else {
+      } else if (res.createdCount === 0) {
         showToast(
-          `Seeded ${res.createdCount} demo workshops into Firestore (${res.skippedCount} skipped).`,
+          `All ${res.skippedCount} demo workshops already exist; updated ${res.updatedCount} with demo prices or new dates.`,
+          'success'
+        );
+      } else {
+        const updated = res.updatedCount > 0 ? ` Updated ${res.updatedCount} existing ones.` : '';
+        showToast(
+          `Seeded ${res.createdCount} demo workshops into Firestore (${res.skippedCount} skipped).${updated}`,
           'success'
         );
       }
@@ -205,7 +212,7 @@ export default function AdminDashboardPage() {
               }}
               className="rounded-full bg-primary text-on-primary px-5 py-2.5 font-label text-label-lg hover:bg-primary/90 inline-flex items-center gap-1.5 shadow-sm"
             >
-              <span className="material-symbols-outlined text-title-md">add</span>
+              <Icon name="add" className="text-title-md" />
               Create Workshop
             </button>
           </div>
@@ -347,7 +354,7 @@ export default function AdminDashboardPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full min-w-[760px] text-left border-collapse">
                   <thead>
                     <tr className="border-b border-outline-variant font-label text-label-sm text-on-surface-muted">
                       <th className="py-3 pr-4">Workshop</th>
@@ -366,7 +373,7 @@ export default function AdminDashboardPage() {
                           <div className="flex items-center gap-2">
                             <span>{w.title}</span>
                             {w.isDemo && (
-                              <span className="rounded-full bg-warm-cream border border-outline-variant px-2 py-0.5 font-mono text-[10px] text-on-warm-cream shrink-0">
+                              <span className="rounded-full bg-warm-cream border border-outline-variant px-2 py-0.5 font-mono text-label-sm text-on-warm-cream shrink-0 whitespace-nowrap">
                                 DEMO DATA
                               </span>
                             )}
