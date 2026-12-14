@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
 import { AppProvider } from './context/AppContext';
+import { CartProvider } from './context/CartContext';
 import { ProtectedRoute, PublicEntryRoute } from './components/navigation/ProtectedRoute';
 
 import WelcomePage from './pages/auth/WelcomePage';
@@ -23,6 +24,9 @@ import CitiesPage from './pages/participant/CitiesPage';
 import MyRegistrationsPage from './pages/participant/MyRegistrationsPage';
 import ParticipantProfilePage from './pages/participant/ParticipantProfilePage';
 import WorkshopGalleryPage from './pages/participant/WorkshopGalleryPage';
+import CartPage from './pages/participant/CartPage';
+import CheckoutPage from './pages/participant/CheckoutPage';
+import OrderPage from './pages/participant/OrderPage';
 
 import CommunitiesPage from './pages/communities/CommunitiesPage';
 import CommunityInfoPage from './pages/communities/CommunityInfoPage';
@@ -133,6 +137,32 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <WorkshopGalleryPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Cart, checkout and orders (participants only) */}
+      <Route
+        path="/cart"
+        element={
+          <ProtectedRoute allowedRoles={['participant']}>
+            <CartPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/checkout"
+        element={
+          <ProtectedRoute allowedRoles={['participant']}>
+            <CheckoutPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/orders/:orderId"
+        element={
+          <ProtectedRoute allowedRoles={['participant']}>
+            <OrderPage />
           </ProtectedRoute>
         }
       />
@@ -251,7 +281,9 @@ export default function App() {
         <ToastProvider>
           <AuthProvider>
             <AppProvider>
-              <AppRoutes />
+              <CartProvider>
+                <AppRoutes />
+              </CartProvider>
             </AppProvider>
           </AuthProvider>
         </ToastProvider>

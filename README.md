@@ -20,9 +20,9 @@ SkillConnect treats each workshop as a small community. Registering for a worksh
 
 - **Onboarding** that asks for your interests, your city and how you like to learn (in person, online or hybrid).
 - **Discover workshops** with search and filters for category, city, learning mode, date and open seats, sorted by date.
-- **Register** for a workshop in one tap. The seat check and the seat count happen in one database transaction, so two people can't both take the last seat. Each registration gets a pass code like `REG-SC-4821`.
+- **Add to cart and check out:** every workshop has a price or is free. Add workshops to a cart and check out once; the payment is a demo and no money is charged. Each seat is taken in its own database transaction at checkout, so two people can't both take the last seat, and each registration gets a pass code like `REG-SC-4821` and an order number like `SC-7KQ2MX`.
 - **Workshop communities:** a group chat for everyone registered, with the conductor's announcements pinned at the top.
-- **My Registrations:** upcoming, completed and cancelled workshops, your attendance, and a certificate of participation you can print or save as a PDF.
+- **My Registrations:** upcoming, completed and cancelled workshops, your orders, your attendance, and a certificate of participation you can print or save as a PDF.
 - **Workshop Photos:** share and like photos from the workshops you attended.
 - **Explore Cities:** browse by city, from Bengaluru, Hubballi, Dharwad and Belagavi to Pune, Mumbai, Hyderabad and more.
 
@@ -39,7 +39,7 @@ SkillConnect treats each workshop as a small community. Registering for a worksh
 - Attendance and rosters across every workshop, and statistics by city.
 - Users and conductors: promote a participant to conductor, or move them back.
 - Platform-wide announcements.
-- **Seed Sample Workshops:** loads 12 demo workshops, all clearly labelled "DEMO DATA", so a fresh project has something to show.
+- **Seed Sample Workshops:** loads 12 demo workshops, all clearly labelled "DEMO DATA", so a fresh project has something to show. On an existing project it also fills in missing or invalid demo prices and moves past demo dates forward by whole weeks.
 
 ## Roles
 
@@ -51,7 +51,7 @@ Every new account is a **Participant**. Roles are given out, not chosen:
 | Conductor | An admin promotes you from **Users & Conductors**. |
 | Admin | Set by hand in the Firebase console (see [Make yourself the first admin](#4-make-yourself-the-first-admin)). |
 
-The real gatekeeper is [`firestore.rules`](firestore.rules). The app hides screens you can't use, but the database rules are what actually stop a participant from editing a workshop or reading someone else's registration. They also make sure that you can only like a photo as yourself, that a chat message carries its sender's real account and role, and that, admins aside, a workshop's seat count only changes when someone takes or releases their own seat.
+The real gatekeeper is [`firestore.rules`](firestore.rules). The app hides screens you can't use, but the database rules are what actually stop a participant from editing a workshop or reading someone else's registration. They also make sure that you can only like a photo as yourself, that a chat message carries its sender's real account and role, and that, admins aside, a workshop's seat count only changes when someone takes or releases their own seat. They also check that a registration records the workshop's real price, and that an order can only be completed once, by the person who placed it.
 
 ## Built with
 
@@ -84,6 +84,7 @@ npm install
 2. **Authentication** → **Sign-in method** → enable **Email/Password**.
 3. **Firestore Database** → **Create database** (production mode is fine; the rules below take over).
 4. **Firestore Database** → **Rules** → replace everything with the contents of [`firestore.rules`](firestore.rules) → **Publish**.
+   - When you update an existing project, publish the new `firestore.rules` before you deploy the front end.
 5. **Project settings** → **Your apps** → add a **Web app**, then copy its config values.
 6. Copy the example environment file and fill in those values:
 
@@ -115,7 +116,7 @@ Open <http://localhost:5173>. If the keys are missing, the welcome page shows a 
 2. In the Firebase console, open **Firestore Database** → `users` → the document with your user ID.
 3. Change the `role` field from `PARTICIPANT` to `ADMIN`.
 4. Sign out and sign back in. You'll land on the admin dashboard.
-5. Click **Seed Sample Workshops** to load the demo workshops.
+5. Click **Seed Sample Workshops** to load the demo workshops. On an existing project it also fills in missing or invalid demo prices and moves past demo dates forward by whole weeks.
 
 To try the conductor view, sign up a second account, promote it to Conductor from **Users & Conductors**, and assign it a workshop.
 
@@ -150,7 +151,7 @@ To get an admin account in the emulator:
 
 1. Sign up in the app.
 2. Open the Emulator UI at <http://127.0.0.1:4000> → **Firestore** → `users` → your user's document, and change `role` to `ADMIN`.
-3. Sign out and sign back in, then click **Seed Sample Workshops** on the admin dashboard to load demo data.
+3. Sign out and sign back in, then click **Seed Sample Workshops** on the admin dashboard to load demo data. On an existing project it also fills in missing or invalid demo prices and moves past demo dates forward by whole weeks.
 
 To go back to your real Firebase project, delete `.env.local` or remove the `VITE_USE_FIREBASE_EMULATORS` line.
 
@@ -204,8 +205,9 @@ All data lives in Cloud Firestore:
 | Collection | Holds | Document ID |
 | --- | --- | --- |
 | `users` | Profile, role, onboarding answers | Firebase Auth user ID |
-| `workshops` | Details, capacity, registered count, conductor, published flag | auto, or `demo-ws-NN` for samples |
+| `workshops` | Details, price, capacity, registered count, conductor, published flag | auto, or `demo-ws-NN` for samples |
 | `registrations` | Who registered for what, pass code, status | `{workshopId}_{userId}` |
+| `orders` | Demo checkouts: workshops, prices, payment method, and what was registered or refunded | auto |
 | `attendance` | Present or absent, and who marked it | `{workshopId}_{userId}` |
 | `announcements` | Platform-wide announcements from admins | auto |
 | `communities/{workshopId}/messages` | A workshop's group chat | auto |

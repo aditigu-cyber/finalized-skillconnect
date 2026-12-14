@@ -1,12 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import AppShell from '../../components/navigation/AppShell';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { AnimatedProgressBar, PageTransition } from '../../components/common/MotionPrimitives';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
+import { formatPrice, priceOf } from '../../utils/pricing';
+import { localToday } from '../../utils/dates';
+import { BLOCKER_TEXT, registrationBlocker } from '../../utils/eligibility';
 import Icon from '../../components/common/Icon';
+import OrderLine from '../../components/orders/OrderLine';
 
 const focusRing =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
@@ -19,14 +24,16 @@ export default function WorkshopDetailsPage() {
     workshops,
     registrations,
     loadingData,
-    registerForWorkshop,
     cancelRegistration,
     trackWorkshopView,
   } = useApp();
   const { showToast } = useToast();
+  const cart = useCart();
 
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Set by Add to cart, so the "In cart" link that replaces the button takes over its focus.
+  const focusCartLink = useRef(false);
 
   const workshop = workshops.find((w) => w.id === id);
 
@@ -62,6 +69,7 @@ export default function WorkshopDetailsPage() {
     );
   }
 
+  const price = priceOf(workshop);
   const seatsLeft = Math.max(0, workshop.capacity - (workshop.registeredCount || 0));
   const fillPercent = Math.min(
     100,
@@ -77,15 +85,17 @@ export default function WorkshopDetailsPage() {
       )
     : null;
 
-  const handleRegister = async () => {
-    setBusy(true);
-    const res = await registerForWorkshop(workshop.id);
-    setBusy(false);
-    if (!res.ok) {
-      showToast(res.error, 'error');
-      return;
-    }
-    showToast(`Registered! Pass ${res.registration.id} issued & community unlocked.`, 'success');
+  // Only a participant without an active registration gets a cart action (conductors and admins get
+  // none); a blocker replaces it with a disabled button that says why.
+  const blocker =
+    cart.enabled && !userReg
+      ? registrationBlocker(workshop, { today: localToday(), userReg: null })
+      : null;
+
+  const handleAddToCart = () => {
+    focusCartLink.current = true;
+    cart.addToCart(workshop);
+    showToast('Added to your cart.', 'success');
   };
 
   const handleCancelConfirmed = async () => {
@@ -191,9 +201,87 @@ export default function WorkshopDetailsPage() {
             </div>
           </div>
 
-          {/* Right Registration & Community Sidebar: sticky below the top bar from 1024 px. */}
+          {/* Right Registration & Community Sidebar: sticky below the top bar from 1024 px. Price and
+              the register (or cancel) action come first: on a short laptop screen the stuck panel is
+              taller than the space below the top bar, and only its foot may sit below the fold. */}
           <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-2xl bg-surface border border-outline-variant p-6 space-y-5">
+              <div>
+                <p className={`font-headline text-headline-md ${price === 0 ? 'text-success' : 'text-on-surface'}`}>
+                  {formatPrice(price)}
+                </p>
+                {price > 0 && (
+                  <p className="mt-1 font-body text-label-sm text-on-surface-muted">
+                    Demo price: no real money is charged.
+                  </p>
+                )}
+              </div>
+
+              {userReg ? (
+                <div className="space-y-3">
+                  <div className="rounded-xl bg-mint-green/60 border border-success/20 p-4 space-y-1">
+                    <div className="flex items-center gap-2 text-success font-label text-label-lg">
+                      <Icon name="verified" className="text-title-md" />
+                      Registration Confirmed
+                    </div>
+                    <p className="font-mono text-mono-sm text-on-mint-green break-words">Pass ID: {userReg.id}</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/communities/${workshop.id}`)}
+                    className={`w-full rounded-full bg-primary text-on-primary py-3.5 font-label text-label-lg hover:bg-primary/90 transition-colors duration-state-change flex items-center justify-center gap-2 ${focusRing}`}
+                  >
+                    <Icon name="forum" className="text-title-md" />
+                    Open Workshop Community
+                  </button>
+
+                  {workshop.status === 'upcoming' && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setConfirmCancel(true)}
+                      className={`w-full min-h-11 rounded-full border border-outline-variant bg-surface text-error py-2.5 font-label text-label-lg hover:bg-error/5 disabled:opacity-50 transition-colors duration-state-change ${focusRing}`}
+                    >
+                      Cancel Registration
+                    </button>
+                  )}
+
+                  <OrderLine reg={userReg} />
+                </div>
+              ) : !cart.enabled ? null : blocker ? (
+                <button
+                  type="button"
+                  disabled
+                  className="w-full rounded-full bg-surface-container-high text-on-surface-muted py-3.5 font-label text-label-lg cursor-not-allowed"
+                >
+                  {BLOCKER_TEXT[blocker]}
+                </button>
+              ) : cart.isInCart(workshop.id) ? (
+                <Link
+                  to="/cart"
+                  ref={(el) => {
+                    if (el && focusCartLink.current) {
+                      focusCartLink.current = false;
+                      el.focus();
+                    }
+                  }}
+                  className={`w-full rounded-full bg-soft-lilac text-primary py-3.5 font-label text-label-lg hover:bg-surface-container-high transition-colors duration-state-change flex items-center justify-center gap-2 ${focusRing}`}
+                >
+                  <Icon name="check" className="text-title-md" />
+                  In cart · View cart
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className={`w-full rounded-full bg-primary text-on-primary py-3.5 font-label text-label-lg hover:bg-primary/90 transition-colors duration-state-change flex items-center justify-center gap-2 ${focusRing}`}
+                >
+                  <Icon name="shopping_cart" className="text-title-md" />
+                  Add to cart
+                </button>
+              )}
+
               <div className="space-y-3">
                 <div className="flex items-center gap-3 text-body-md">
                   <span className="w-9 h-9 rounded-lg bg-soft-lilac text-primary flex items-center justify-center shrink-0">
@@ -231,53 +319,6 @@ export default function WorkshopDetailsPage() {
                 </p>
               </div>
 
-              {userReg ? (
-                <div className="space-y-3">
-                  <div className="rounded-xl bg-mint-green/60 border border-success/20 p-4 space-y-1">
-                    <div className="flex items-center gap-2 text-success font-label text-label-lg">
-                      <Icon name="verified" className="text-title-md" />
-                      Registration Confirmed
-                    </div>
-                    <p className="font-mono text-mono-sm text-on-mint-green break-words">Pass ID: {userReg.id}</p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/communities/${workshop.id}`)}
-                    className={`w-full rounded-full bg-primary text-on-primary py-3.5 font-label text-label-lg hover:bg-primary/90 transition-colors duration-state-change flex items-center justify-center gap-2 ${focusRing}`}
-                  >
-                    <Icon name="forum" className="text-title-md" />
-                    Open Workshop Community
-                  </button>
-
-                  {workshop.status === 'upcoming' && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => setConfirmCancel(true)}
-                      className={`w-full min-h-11 rounded-full border border-outline-variant bg-surface text-error py-2.5 font-label text-label-lg hover:bg-error/5 disabled:opacity-50 transition-colors duration-state-change ${focusRing}`}
-                    >
-                      Cancel Registration
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  disabled={busy || seatsLeft === 0 || workshop.status === 'completed'}
-                  onClick={handleRegister}
-                  className={`w-full rounded-full bg-primary text-on-primary py-3.5 font-label text-label-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-state-change ${focusRing}`}
-                >
-                  {busy
-                    ? 'Confirming seat...'
-                    : workshop.status === 'completed'
-                    ? 'Workshop Completed'
-                    : seatsLeft === 0
-                    ? 'Workshop Full'
-                    : 'Register for Workshop'}
-                </button>
-              )}
-
               <div className="rounded-xl bg-soft-lilac/70 border border-outline-variant p-4 space-y-2">
                 <div className="flex items-center gap-2">
                   <Icon name={userReg ? 'lock_open' : 'lock'} className="text-primary text-title-md" />
@@ -297,7 +338,11 @@ export default function WorkshopDetailsPage() {
       <ConfirmDialog
         open={confirmCancel}
         title="Cancel registration?"
-        message={`Cancelling your spot for "${workshop.title}" will free up your seat and remove your access to ${workshop.communityName}.`}
+        message={`Cancelling your spot for "${workshop.title}" will free up your seat and remove your access to ${workshop.communityName}.${
+          userReg?.pricePaid > 0
+            ? ` Your ${formatPrice(userReg.pricePaid)} will be marked Refunded (demo). No real money moves.`
+            : ''
+        }`}
         confirmLabel={busy ? 'Cancelling...' : 'Yes, Cancel'}
         destructive
         onConfirm={handleCancelConfirmed}

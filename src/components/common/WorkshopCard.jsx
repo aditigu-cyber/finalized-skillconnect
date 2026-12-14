@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
+import { formatPrice, priceOf } from '../../utils/pricing';
 import Icon from './Icon';
 
 const focusRing =
@@ -18,6 +19,7 @@ export default function WorkshopCard({ workshop }) {
   const regCount = workshop.registeredCount || 0;
   const seatsLeft = Math.max(0, workshop.capacity - regCount);
   const isFull = seatsLeft === 0;
+  const price = priceOf(workshop);
   const userReg = currentUser
     ? registrations.find(
         (r) =>
@@ -119,6 +121,11 @@ export default function WorkshopCard({ workshop }) {
           </div>
 
           <div className="flex items-center gap-2 pt-1">
+            <span
+              className={`shrink-0 pr-1 font-headline text-title-md ${price === 0 ? 'text-success' : 'text-on-surface'}`}
+            >
+              {formatPrice(price)}
+            </span>
             <Link
               to={href}
               className={`flex-1 inline-flex items-center justify-center min-h-11 text-center rounded-full px-4 py-2 font-label text-label-lg transition-colors duration-state-change ${focusRing} ${

@@ -13,16 +13,8 @@ import {
 } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { DEMO_WORKSHOPS } from '../data/demoWorkshops';
-
-function formatDisplayDate(dateStr) {
-  const d = new Date(dateStr + 'T00:00:00');
-  if (isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString('en-IN', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  });
-}
+import { formatDisplayDate, localToday, rollForwardDates } from '../utils/dates';
+import { isValidPrice } from '../utils/pricing';
 
 export function subscribeWorkshops({ role = 'participant', uid = '' }, onData, onError) {
   if (!db) return () => {};
@@ -63,6 +55,7 @@ export async function createWorkshopDoc(data, organizerUser) {
     endTime: data.endTime,
     time: `${data.startTime} – ${data.endTime}`,
     capacity: Number(data.capacity) || 30,
+    price: isValidPrice(data.price) ? data.price : 0,
     registeredCount: 0,
     registrationDeadline: data.registrationDeadline || data.date,
     registrationStatus: 'open',
@@ -114,34 +107,54 @@ export async function deleteWorkshopDoc(workshopId) {
   await deleteDoc(doc(db, 'workshops', workshopId));
 }
 
+// Creates the missing demo workshops and, in the same batch, brings the existing ones up to date:
+// a demo price where the document has none, and new dates for an upcoming one whose registration
+// deadline has passed (moved forward by whole weeks).
 export async function seedDemoWorkshops(adminUser) {
   if (!db) throw new Error('Firebase is not configured.');
+  const today = localToday();
   const checks = await Promise.all(
     DEMO_WORKSHOPS.map(async (ws) => {
       const ref = doc(db, 'workshops', ws.id);
       const snap = await getDoc(ref);
-      return { ws, ref, exists: snap.exists() };
+      return { ws, ref, snap };
     })
   );
 
-  const toCreate = checks.filter((c) => !c.exists);
-  if (toCreate.length === 0) {
-    return { createdCount: 0, skippedCount: DEMO_WORKSHOPS.length };
+  const batch = writeBatch(db);
+  let createdCount = 0;
+  let updatedCount = 0;
+  for (const { ws, ref, snap } of checks) {
+    if (!snap.exists()) {
+      batch.set(ref, {
+        ...ws,
+        ...rollForwardDates(ws, today),
+        createdBy: adminUser.uid,
+        organizerId: ws.conductorId || adminUser.uid,
+        createdAt: serverTimestamp(),
+      });
+      createdCount += 1;
+      continue;
+    }
+
+    const current = snap.data();
+    const updates = {};
+    // An invalid price counts as none, so the rules (validPrice) never reject the whole batch.
+    if (!isValidPrice(current.price)) updates.price = ws.price;
+    if (current.status === 'upcoming') {
+      Object.assign(updates, rollForwardDates(current, today));
+    }
+    if (Object.keys(updates).length > 0) {
+      batch.update(ref, updates);
+      updatedCount += 1;
+    }
   }
 
-  const batch = writeBatch(db);
-  for (const { ws, ref } of toCreate) {
-    batch.set(ref, {
-      ...ws,
-      createdBy: adminUser.uid,
-      organizerId: ws.conductorId || adminUser.uid,
-      createdAt: serverTimestamp(),
-    });
-  }
-  await batch.commit();
+  if (createdCount + updatedCount > 0) await batch.commit();
 
   return {
-    createdCount: toCreate.length,
-    skippedCount: DEMO_WORKSHOPS.length - toCreate.length,
+    createdCount,
+    skippedCount: DEMO_WORKSHOPS.length - createdCount,
+    updatedCount,
   };
 }
